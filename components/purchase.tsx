@@ -197,6 +197,7 @@ export function DetailsForm() {
           {draft.fulfillment === "dropp" ? (
             <div>
               <p className="text-gold-2">{t("choosePoint")}</p>
+              <p className="sample-note">{t("sampleDropp")}</p>
               <div className="map-board mb-3" role="group" aria-label={t("choosePoint")}>
                 <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full" aria-hidden="true">
                   <path d="M8 62 C 20 40, 28 28, 40 30 C 48 18, 70 16, 88 28 C 96 48, 90 70, 74 82 C 58 92, 30 86, 16 74 Z" fill="rgba(183,228,255,0.08)" stroke="rgba(231,196,138,0.45)" />

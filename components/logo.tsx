@@ -1,19 +1,18 @@
+import { useId } from "react";
+
 export function Logo({ size = 42 }: { size?: number }) {
+  const id = useId().replace(/:/g, "");
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 64 64"
-      aria-hidden="true"
-      className="shrink-0"
-    >
-      <circle cx="32" cy="32" r="30" fill="#10192a" stroke="#e7c48a" strokeWidth="1.6" />
-      <path d="M32 7.5 35.2 26.2 32 22.8 28.8 26.2Z" fill="#f6e3bc" />
-      <path d="M32 56.5 28.8 37.8 32 41.2 35.2 37.8Z" fill="#e7c48a" />
-      <path d="M7.5 32 26.2 28.8 22.8 32 26.2 35.2Z" fill="#c9a36a" />
-      <path d="M56.5 32 37.8 35.2 41.2 32 37.8 28.8Z" fill="#f6e3bc" />
-      <circle cx="32" cy="32" r="4.2" fill="none" stroke="#f6e3bc" strokeWidth="1.4" />
-      <circle cx="32" cy="32" r="1.5" fill="#f6e3bc" />
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" className="shrink-0">
+      <defs>
+        <linearGradient id={`${id}-foil`} x1="8" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#7ee8ff" />
+          <stop offset="0.48" stopColor="#e7a0ff" />
+          <stop offset="1" stopColor="#ffe08a" />
+        </linearGradient>
+      </defs>
+      <rect x="7" y="8" width="50" height="48" rx="10" fill="#141018" stroke={`url(#${id}-foil)`} strokeWidth="2.2" />
+      <path d="M24 44V22h5.2l7.2 13.2V22H42v22h-5.2L29.4 30.6V44H24Z" fill={`url(#${id}-foil)`} />
     </svg>
   );
 }

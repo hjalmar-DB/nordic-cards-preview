@@ -2,29 +2,46 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Newsletter } from "@/components/catalog-ui";
+import { HeroFan } from "@/components/hero-fan";
 import { T } from "@/components/i18n";
-import { ProductGrid } from "@/components/product-card";
 import { LiveCalendar } from "@/components/live-calendar";
-import { heroProduct, newDrops, preorders, slabCase, worlds } from "@/lib/catalog";
-import { formatKr } from "@/lib/format";
+import { ProductCard, ProductGrid } from "@/components/product-card";
+import { toCardView } from "@/lib/card-view";
+import { Rail } from "@/components/rail";
+import { heroFan, newDrops, preorders, slabCase, worlds } from "@/lib/catalog";
+import { gameById } from "@/lib/games";
 import { WEEKLY_EVENTS } from "@/lib/events";
+import { SHOP } from "@/lib/dropp";
 
 export default function HomePage() {
-  const hero = heroProduct();
-  const heroImage = hero.images[0];
+  const fan = heroFan().map((product) => ({
+    slug: product.slug,
+    title: product.title,
+    gameName: product.gameName,
+    priceISK: product.priceISK,
+    image: product.images[0]?.url ?? "",
+    alt: product.images[0]?.alt ?? product.title,
+    accent: gameById(product.game)?.accent ?? "#efe6ff",
+  }));
+  const arrivals = newDrops(8);
+  const upcoming = preorders();
+  const slabs = slabCase(4);
   const worldList = worlds();
 
   return (
     <>
-      <section className="wrap grid items-center gap-8 py-8 md:grid-cols-[1.2fr_0.8fr] md:py-14">
+      <section className="wrap hero-grid">
         <div>
           <p className="eyebrow">
             <T k="heroKicker" />
           </p>
-          <h1 className="m-0 text-5xl md:text-7xl">
-            <T k="heroTitle" /> <em className="text-gold-2"><T k="heroEm" /></em>
+          <h1 className="display">
+            <T k="heroTitle" />
+            <span className="holo-text">
+              <T k="heroEm" />
+            </span>
           </h1>
-          <p className="lede mt-4">
+          <p className="lede mt-5">
             <T k="heroLede" />
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
@@ -36,69 +53,69 @@ export default function HomePage() {
             </Link>
           </div>
         </div>
-        <Link href={`/product/${hero.slug}`} className="product-card hero-card mx-auto w-full max-w-sm">
-          <div className="stage relative">
-            {heroImage ? (
-              <Image
-                src={heroImage.url}
-                alt={heroImage.alt}
-                fill
-                priority
-                sizes="(max-width: 800px) 80vw, 380px"
-              />
-            ) : null}
-            <span className="foil-sheen" aria-hidden="true" />
-          </div>
-          <div className="card-body">
-            <p className="m-0 text-xs text-gold-2">{hero.gameName}</p>
-            <h2 className="card-title line-clamp-2" title={hero.title}>
-              {hero.title}
-            </h2>
-            <p className="price m-0">{formatKr(hero.priceISK)}</p>
-          </div>
-        </Link>
-      </section>
-
-      <section className="wrap grid grid-cols-2 gap-3 pb-8 md:grid-cols-3" aria-label="Trust">
-        {[
-          ["trustSales", "trustRating"],
-          ["trustPro", "trustInsured"],
-          ["trustVat", "trustDelivery"],
-        ].flat().map((key) => (
-          <p key={key} className="m-0 rounded-2xl border border-line bg-panel px-3 py-3 text-sm">
-            <T k={key as "trustSales"} />
+        <div>
+          <p className="fan-caption">
+            <T k="fanCaption" />
           </p>
-        ))}
+          <HeroFan cards={fan} />
+        </div>
       </section>
 
-      <Suspense fallback={<div className="ticker" aria-hidden="true"><div className="ticker-label">Release calendar</div></div>}>
-        <LiveCalendar />
-      </Suspense>
+      <ul className="trust-strip wrap" aria-label="Trust">
+        <li>
+          <T k="utilityShop" />
+        </li>
+        <li>
+          <T k="utilityDropp" />
+        </li>
+        <li>
+          <T k="trustPay" />
+        </li>
+        <li>
+          <T k="hours" />
+        </li>
+        <li>
+          <T k="trustVat" />
+        </li>
+        <li>
+          <T k="trustInsured" />
+        </li>
+      </ul>
 
-      <section className="wrap py-12">
+      <section className="wrap section">
         <p className="eyebrow">
           <T k="worldsKicker" />
         </p>
-        <h2 className="m-0 text-4xl md:text-5xl">
+        <h2 className="section-title">
           <T k="worldsTitle" />
         </h2>
-        <div className="world-rail mt-5">
+        <div className="game-bento">
           {worldList.map((game) => (
             <Link
               key={game.id}
               href={`/category/${game.id}`}
-              className={`world-card ${game.comingSoon ? "soon" : ""}`}
-              style={{ ["--accent" as string]: game.accent, ["--wash" as string]: game.accentSoft }}
+              className={`game-tile${game.comingSoon ? " soon" : ""}`}
+              style={{ ["--accent" as string]: game.accent }}
             >
-              <span className="mt-auto grid gap-1">
+              {game.cover ? (
+                <Image
+                  src={game.cover.url}
+                  alt=""
+                  fill
+                  sizes="(max-width: 800px) 100vw, 30vw"
+                  className="tile-photo"
+                />
+              ) : null}
+              <span className="game-shade" aria-hidden="true" />
+              <span className="game-copy">
                 {game.comingSoon ? (
                   <span className="badge badge-preorder w-fit">
                     <T k="comingSoon" />
                   </span>
                 ) : null}
                 <strong>{game.name}</strong>
-                <span className="text-sm text-ink">{game.tagline}</span>
-                <span className="text-sm text-muted">
+                <span>{game.tagline}</span>
+                <span className="text-sm">
                   {game.comingSoon ? <T k="worldsSoon" /> : <T k="productCount" v={{ n: game.count }} />}
                 </span>
               </span>
@@ -107,74 +124,96 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="wrap py-4">
-        <p className="eyebrow">
-          <T k="newKicker" />
-        </p>
-        <h2 className="m-0 text-4xl">
-          <T k="newTitle" />
-        </h2>
-        <p className="lede">
-          <T k="newLede" />
-        </p>
-        <div className="mt-5">
-          <ProductGrid products={newDrops(8)} priorityCount={0} />
+      <section className="wrap section">
+        <div className="section-head">
+          <div>
+            <p className="eyebrow">
+              <T k="newKicker" />
+            </p>
+            <h2 className="section-title">
+              <T k="newTitle" />
+            </h2>
+            <p className="lede">
+              <T k="newLede" />
+            </p>
+          </div>
         </div>
+        <Rail>
+          {arrivals.map((product) => (
+            <ProductCard key={product.id} card={toCardView(product)} />
+          ))}
+        </Rail>
       </section>
 
-      <section className="wrap py-10">
-        <p className="eyebrow">
-          <T k="preKicker" />
-        </p>
-        <h2 className="m-0 text-4xl">
-          <T k="preTitle" />
-        </h2>
-        <p className="lede">
-          <T k="preLede" />
-        </p>
-        <div className="mt-5">
-          <ProductGrid products={preorders()} />
-        </div>
-      </section>
+      <Suspense fallback={<div className="wrap section"><p className="eyebrow">Release calendar</p></div>}>
+        <LiveCalendar />
+      </Suspense>
 
-      <section className="wrap py-4">
+      {upcoming.length > 0 ? (
+        <section className="wrap section">
+          <p className="eyebrow">
+            <T k="preKicker" />
+          </p>
+          <h2 className="section-title">
+            <T k="preTitle" />
+          </h2>
+          <p className="lede">
+            <T k="preLede" />
+          </p>
+          <div className="mt-5">
+            <ProductGrid products={upcoming} />
+          </div>
+        </section>
+      ) : null}
+
+      <section className="wrap section">
         <p className="eyebrow">
           <T k="slabKicker" />
         </p>
-        <h2 className="m-0 text-4xl">
+        <h2 className="section-title">
           <T k="slabTitle" />
         </h2>
         <p className="lede">
           <T k="slabLede" />
         </p>
         <div className="mt-5">
-          <ProductGrid products={slabCase(4)} />
+          <ProductGrid products={slabs} />
         </div>
       </section>
 
-      <section className="wrap py-12">
-        <div className="grid gap-6 rounded-3xl border border-line bg-panel p-6 md:grid-cols-[1fr_1fr] md:p-8">
+      <section className="wrap section">
+        <div className="room">
           <div>
             <p className="eyebrow">
-              <T k="weekendKicker" />
+              <T k="playKicker" />
             </p>
-            <h2 className="m-0 text-4xl">
-              <T k="weekendTitle" />
+            <h2 className="section-title">
+              <T k="playTitle" />
             </h2>
             <p className="lede">
-              <T k="weekendLede" />
+              <T k="playBody" />
+            </p>
+            <p className="sample-note">
+              <T k="sampleSchedule" />
+            </p>
+            <p className="text-sm text-muted">
+              {SHOP.street}, {SHOP.postal} {SHOP.city}
+              <br />
+              <T k="hours" />
             </p>
             <Link className="btn btn-gold mt-4" href="/events">
               <T k="seeSchedule" />
             </Link>
           </div>
-          <ul className="m-0 grid list-none gap-3 p-0">
+          <ul className="event-list">
             {WEEKLY_EVENTS.map((event) => (
-              <li key={event.id} className="rounded-2xl border border-line px-4 py-3">
+              <li key={event.id}>
                 <p className="m-0 text-xs uppercase tracking-widest text-gold-2">{event.game}</p>
                 <p className="serif m-0 text-2xl">{event.titleEn}</p>
                 <p className="m-0 text-sm text-muted">
                   {event.weekdayEn} · {event.start}–{event.end}
+                  {" · "}
+                  {event.entry === "free" ? <T k="freeEntry" /> : <T k="paidEntry" />}
                 </p>
               </li>
             ))}
@@ -182,11 +221,11 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="wrap py-4">
-        <h2 className="text-4xl">
+      <section className="wrap section">
+        <h2 className="section-title">
           <T k="whyTitle" />
         </h2>
-        <div className="grid gap-3 md:grid-cols-4">
+        <div className="why-grid">
           {(
             [
               ["whyAuth", "whyAuthBody"],
@@ -195,11 +234,11 @@ export default function HomePage() {
               ["whyDay", "whyDayBody"],
             ] as const
           ).map(([title, body]) => (
-            <article key={title} className="rounded-2xl border border-line p-4">
-              <h3 className="m-0 text-2xl">
+            <article key={title}>
+              <h3>
                 <T k={title} />
               </h3>
-              <p className="text-muted">
+              <p>
                 <T k={body} />
               </p>
             </article>

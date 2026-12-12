@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useT } from "@/components/i18n";
+import { useI18n, useT } from "@/components/i18n";
 import { formatDate } from "@/lib/format";
 import type { GameId } from "@/lib/games";
 import type { ReleasePhase } from "@/lib/releases";
@@ -18,33 +18,26 @@ export type TickerItem = {
 
 export function ReleaseTicker({ items }: { items: TickerItem[] }) {
   const t = useT();
-  const loop = [...items, ...items];
+  const { locale } = useI18n();
   return (
-    <section className="ticker" aria-label={t("calendarLabel")}>
-      <div className="ticker-label">{t("calendarLabel")}</div>
-      <div className="overflow-hidden">
-        <div className="ticker-track">
-          {loop.map((item, index) => {
-            const hidden = index >= items.length;
-            return (
-              <Link
-                key={`${item.id}-${index}`}
-                href={item.href}
-                className="ticker-item"
-                aria-hidden={hidden || undefined}
-                tabIndex={hidden ? -1 : undefined}
-              >
-                <span style={{ color: "var(--color-gold-2)" }}>{item.gameName}</span>
-                <strong>{item.name}</strong>
-                <span>· {formatDate(item.date)}</span>
-                <span className={`phase ${item.phase}`}>
-                  {item.phase === "upcoming" ? t("nextRelease") : t("outNow")}
-                </span>
-              </Link>
-            );
-          })}
-        </div>
-      </div>
+    <section className="wrap timeline-section" aria-label={t("calendarLabel")}>
+      <p className="eyebrow">{t("timelineKicker")}</p>
+      <h2 className="section-title">{t("timelineTitle")}</h2>
+      <p className="lede">{t("timelineLede")}</p>
+      <ol className="timeline">
+        {items.map((item) => (
+          <li key={item.id} className={`timeline-item ${item.phase}`}>
+            <time dateTime={item.date}>{formatDate(item.date, locale)}</time>
+            <Link href={item.href}>
+              <span className="timeline-game">{item.gameName}</span>
+              <strong>{item.name}</strong>
+              <span className={`badge badge-${item.phase === "upcoming" ? "preorder" : "in_stock"}`}>
+                {item.phase === "upcoming" ? t("preorder") : t("outNow")}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }

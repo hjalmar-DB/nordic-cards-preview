@@ -5,7 +5,7 @@ import { formatKr } from "../lib/format";
 import { releasePhase } from "../lib/releases";
 import { normalizeStock } from "../lib/stock";
 import { cleanTitle } from "../lib/titles";
-import { calendar, countForGame, getProducts } from "../lib/catalog";
+import { calendar, countForGame, filterProducts, getProducts } from "../lib/catalog";
 
 const now = new Date("2026-12-11T15:00:00Z");
 
@@ -73,6 +73,18 @@ test("empty worlds stay empty and stock labels are normalized", () => {
     ),
   );
   assert.equal(products.some((product) => /pre[\s-]?sale/i.test(product.title)), false);
+});
+
+test("price bands and in-stock filter stay honest", () => {
+  const under = filterProducts({ price: "under-5000" });
+  assert.ok(under.length > 0);
+  assert.ok(under.every((product) => product.priceISK < 5000));
+  const mid = filterProducts({ price: "5000-15000" });
+  assert.ok(mid.every((product) => product.priceISK >= 5000 && product.priceISK <= 15000));
+  const high = filterProducts({ price: "over-15000" });
+  assert.ok(high.every((product) => product.priceISK > 15000));
+  const available = filterProducts({ stock: "available" });
+  assert.ok(available.every((product) => product.stock === "in_stock" || product.stock === "low_stock"));
 });
 
 test("demo cards pass or decline on purpose", () => {

@@ -1,27 +1,29 @@
-import Link from "next/link";
-import { FilterBar } from "@/components/catalog-ui";
-import { T } from "@/components/i18n";
-import { ProductGrid } from "@/components/product-card";
-import {
-  filterProducts,
-  getProducts,
-  parseShopQuery,
-  subcategoriesFor,
-  worlds,
-  type ShopQuery,
-} from "@/lib/catalog";
-import { gameById } from "@/lib/games";
+import { ShopBrowser, type ShopCard } from "@/components/shop-browser";
+import { parseShopQuery, getProducts, worlds, type Product, type ShopQuery } from "@/lib/catalog";
 
-function categoryOptions(game?: string) {
-  const found = game ? gameById(game) : undefined;
-  if (found) {
-    return subcategoriesFor(found.id).map((sub) => ({ value: sub.slug, label: sub.label }));
+function toShopCard(product: Product): ShopCard {
+  const groups = [product.categorySlug];
+  if (product.game === "riftbound" && (product.category === "Starter Decks" || product.category === "Vault Boxes")) {
+    groups.push("starter-decks-and-vault-boxes");
   }
-  const map = new Map<string, string>();
-  for (const product of getProducts()) map.set(product.categorySlug, product.categoryLabel);
-  return [...map.entries()]
-    .map(([value, label]) => ({ value, label }))
-    .sort((a, b) => a.label.localeCompare(b.label));
+  return {
+    id: product.id,
+    slug: product.slug,
+    title: product.title,
+    game: product.game,
+    gameName: product.gameName,
+    categorySlug: product.categorySlug,
+    categoryLabel: product.categoryLabel,
+    groups,
+    kind: product.kind,
+    priceISK: product.priceISK,
+    stock: product.stock,
+    stockCount: product.stockCount,
+    purchaseMax: product.purchaseMax,
+    image: product.images[0]?.url ?? "",
+    alt: product.images[0]?.alt ?? product.title,
+    hay: `${product.title} ${product.rawTitle} ${product.sku} ${product.gameName} ${product.categoryLabel} ${product.description}`.toLowerCase(),
+  };
 }
 
 export async function ShopResults({
@@ -37,34 +39,19 @@ export async function ShopResults({
   const query: ShopQuery = parseShopQuery(raw);
   if (preset?.game) query.game = preset.game;
   if (!query.category && preset?.category) query.category = preset.category;
-  const products = filterProducts(query);
+  const source = preset?.game ? getProducts().filter((product) => product.game === preset.game) : getProducts();
+  const cards = source.map(toShopCard);
   const gameOptions = worlds()
     .filter((game) => !game.comingSoon)
     .map((game) => ({ value: game.id, label: game.name }));
 
   return (
-    <>
-      <FilterBar
-        key={JSON.stringify(query)}
-        action={action}
-        games={gameOptions}
-        categories={categoryOptions(query.game)}
-        lockGame={Boolean(preset?.game)}
-        values={query}
-      />
-      <p className="text-muted">
-        <T k="results" v={{ n: products.length }} />
-        {" · "}
-        <T k="singlesNote" />
-      </p>
-      {products.length === 0 ? (
-        <div className="receipt">
-          <p><T k="emptyShop" /></p>
-          <Link href={action} className="btn btn-ghost"><T k="clearFilters" /></Link>
-        </div>
-      ) : (
-        <ProductGrid products={products} priorityCount={2} />
-      )}
-    </>
+    <ShopBrowser
+      cards={cards}
+      games={gameOptions}
+      action={action}
+      initial={query}
+      lockGame={Boolean(preset?.game)}
+    />
   );
 }

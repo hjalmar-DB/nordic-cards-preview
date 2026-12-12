@@ -57,6 +57,11 @@ export function CookieBar() {
   const consent = useSyncExternalStore(subscribeConsent, readConsent, () => null);
   const visible = consent !== "all" && consent !== "essential";
 
+  useEffect(() => {
+    document.documentElement.classList.toggle("has-cookie", visible);
+    return () => document.documentElement.classList.remove("has-cookie");
+  }, [visible]);
+
   if (!visible) return null;
 
   function choose(value: "all" | "essential") {
@@ -65,7 +70,20 @@ export function CookieBar() {
   }
 
   return (
-    <div className="cookie-bar" role="dialog" aria-label="Cookies">
+    <div
+      className="cookie-bar"
+      role="region"
+      aria-label="Cookies"
+      style={{
+        position: "fixed",
+        right: "0.65rem",
+        bottom: "0.65rem",
+        zIndex: 45,
+        width: "min(20rem, calc(100% - 1.3rem))",
+        height: "3.25rem",
+        overflow: "hidden",
+      }}
+    >
       <p>
         {t("cookieText")}{" "}
         <Link href="/legal/privacy">{t("privacy")}</Link>
@@ -103,19 +121,12 @@ export function Header() {
 
   return (
     <header className="site-header">
-      <div className="utility">
-        <span>{t("utilityDropp")}</span>
-        <span aria-hidden="true">·</span>
-        <span>{t("utilityTrack")}</span>
-        <span aria-hidden="true">·</span>
-        <span>{t("utilityShop")}</span>
-      </div>
       <div className="wrap nav-bar">
         <Link href="/" className="wordmark">
           <Logo />
           <span>
-            <small>Nordic</small>
-            <strong>Cards & Games</strong>
+            <small>Reykjavík</small>
+            <strong>Nordic Cards</strong>
           </span>
         </Link>
         <nav className="desktop-nav" aria-label="Primary">
@@ -135,7 +146,7 @@ export function Header() {
           >
             {locale === "en" ? "IS" : "EN"}
           </button>
-          <Link href="/account" className="icon-btn" aria-label={t("account")}>
+          <Link href="/account" className="icon-btn account-link" aria-label={t("account")}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
               <circle cx="12" cy="8" r="3.2" />
               <path d="M5 19.2c1.4-3 3.8-4.4 7-4.4s5.6 1.4 7 4.4" />
@@ -420,13 +431,16 @@ export function Footer() {
 
   return (
     <footer className="site-footer">
+      <div className="wrap footer-brand">
+        <p className="footer-mark">Nordic Cards</p>
+        <p className="lede">{t("heroLede")}</p>
+      </div>
       <div className="wrap grid gap-8 md:grid-cols-4">
         <div>
           <div className="flex items-center gap-2 text-ink">
             <Logo size={36} />
             <strong className="serif text-xl">Cards & Games</strong>
           </div>
-          <p>{t("heroLede")}</p>
           <p>
             <a href={SHOP.map}>{SHOP.street}, {SHOP.postal} {SHOP.city}</a>
             <br />
@@ -492,10 +506,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
     <I18nProvider>
       <CartProvider>
         <SkipLink />
-        <CookieBar />
         <Header />
         <main id="main">{children}</main>
         <Footer />
+        <CookieBar />
         <CartDrawer />
         <SearchDialog />
       </CartProvider>

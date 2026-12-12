@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { CartInput } from "@/components/cart";
 import { useCart } from "@/components/cart";
@@ -29,15 +28,20 @@ export function AddButton({
 }) {
   const t = useT();
   const { add } = useCart();
+  const [pop, setPop] = useState(false);
   const disabled = item.stock === "out_of_stock" || item.max < 1;
   const label = disabled ? t("soldOut") : item.stock === "preorder" ? t("preorderCta") : t("add");
   return (
     <button
       type="button"
-      className={compact ? "icon-btn" : "btn btn-gold"}
+      className={`${compact ? "icon-btn" : "btn btn-gold"}${pop ? " is-pop" : ""}`}
       disabled={disabled}
       aria-label={`${label}. ${item.title}`}
-      onClick={() => add(item, 1)}
+      onClick={() => {
+        add(item, 1);
+        setPop(true);
+        window.setTimeout(() => setPop(false), 420);
+      }}
     >
       {compact ? (
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
@@ -103,12 +107,28 @@ export function Gallery({ images, title }: { images: { url: string; alt: string 
   const t = useT();
   const [index, setIndex] = useState(0);
   const [open, setOpen] = useState(false);
+  const [origin, setOrigin] = useState("50% 50%");
+  const [zoom, setZoom] = useState(false);
   const image = images[index] ?? images[0];
   if (!image) return null;
   return (
     <div>
-      <div className="stage rounded-2xl overflow-hidden">
-        <Image src={image.url} alt={image.alt} fill sizes="(max-width: 800px) 92vw, 480px" priority />
+      <div
+        className="stage gallery-stage rounded-2xl overflow-hidden"
+        onPointerMove={(event) => {
+          if (event.pointerType !== "mouse") return;
+          if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          const rect = event.currentTarget.getBoundingClientRect();
+          const x = ((event.clientX - rect.left) / rect.width) * 100;
+          const y = ((event.clientY - rect.top) / rect.height) * 100;
+          setOrigin(`${x}% ${y}%`);
+          setZoom(true);
+        }}
+        onPointerLeave={() => setZoom(false)}
+      >
+        <div className={`gallery-zoom${zoom ? " is-zoomed" : ""}`} style={{ transformOrigin: origin }}>
+          <Image src={image.url} alt={image.alt} fill sizes="(max-width: 800px) 92vw, 640px" priority />
+        </div>
         <span className="foil-sheen" aria-hidden="true" />
       </div>
       <div className="flex flex-wrap gap-2 mt-3 items-center">
@@ -117,7 +137,7 @@ export function Gallery({ images, title }: { images: { url: string; alt: string 
             key={shot.url}
             type="button"
             className="stage"
-            style={{ width: "4.5rem", aspectRatio: "1", borderRadius: "0.7rem", outline: shotIndex === index ? "2px solid #e7c48a" : undefined }}
+            style={{ width: "4.5rem", aspectRatio: "1", borderRadius: "0.7rem", outline: shotIndex === index ? "2px solid #f4efe8" : undefined }}
             aria-label={t("changePhoto", { n: shotIndex + 1 })}
             onClick={() => setIndex(shotIndex)}
           >
@@ -138,101 +158,6 @@ export function Gallery({ images, title }: { images: { url: string; alt: string 
         </div>
       ) : null}
     </div>
-  );
-}
-
-type FilterOption = { value: string; label: string };
-
-export function FilterBar({
-  action,
-  games,
-  categories,
-  lockGame,
-  values,
-}: {
-  action: string;
-  games: FilterOption[];
-  categories: FilterOption[];
-  lockGame?: boolean;
-  values: { game?: string; category?: string; kind?: string; stock?: string; sort?: string; q?: string };
-}) {
-  const t = useT();
-  const router = useRouter();
-
-  function push(form: HTMLFormElement) {
-    const data = new FormData(form);
-    const params = new URLSearchParams();
-    for (const [key, value] of data.entries()) {
-      if (typeof value === "string" && value && value !== "all") params.set(key, value);
-    }
-    const qs = params.toString();
-    router.push(qs ? `${action}?${qs}` : action, { scroll: false });
-  }
-
-  return (
-    <form
-      className="grid gap-3 md:grid-cols-6 mb-4"
-      action={action}
-      method="get"
-      onChange={(event) => {
-        if (event.target instanceof HTMLInputElement) return;
-        push(event.currentTarget);
-      }}
-    >
-      <label className="field md:col-span-2">
-        <span>{t("search")}</span>
-        <input name="q" defaultValue={values.q ?? ""} placeholder={t("searchPlaceholder")} />
-      </label>
-      {lockGame ? (
-        <input type="hidden" name="game" value={values.game ?? ""} />
-      ) : (
-        <label className="field">
-          <span>{t("games")}</span>
-          <select name="game" defaultValue={values.game ?? "all"} aria-label={t("games")}>
-            <option value="all">{t("allGames")}</option>
-            {games.map((game) => (
-              <option key={game.value} value={game.value}>{game.label}</option>
-            ))}
-          </select>
-        </label>
-      )}
-      <label className="field">
-        <span>{t("filters")}</span>
-        <select name="category" defaultValue={values.category ?? "all"} aria-label={t("allCategories")}>
-          <option value="all">{t("allCategories")}</option>
-          {categories.map((category) => (
-            <option key={category.value} value={category.value}>{category.label}</option>
-          ))}
-        </select>
-      </label>
-      <label className="field">
-        <span>{t("kindAll")}</span>
-        <select name="kind" defaultValue={values.kind ?? "all"} aria-label={t("kindAll")}>
-          <option value="all">{t("kindAll")}</option>
-          <option value="sealed">{t("kindSealed")}</option>
-          <option value="graded">{t("kindGraded")}</option>
-        </select>
-      </label>
-      <label className="field">
-        <span>{t("allStock")}</span>
-        <select name="stock" defaultValue={values.stock ?? "all"} aria-label={t("allStock")}>
-          <option value="all">{t("allStock")}</option>
-          <option value="in_stock">{t("in_stock")}</option>
-          <option value="low_stock">{t("low_stock")}</option>
-          <option value="preorder">{t("preorder")}</option>
-        </select>
-      </label>
-      <label className="field">
-        <span>{t("sortFeatured")}</span>
-        <select name="sort" defaultValue={values.sort ?? "featured"} aria-label={t("sortFeatured")}>
-          <option value="featured">{t("sortFeatured")}</option>
-          <option value="price-asc">{t("sortPriceAsc")}</option>
-          <option value="price-desc">{t("sortPriceDesc")}</option>
-          <option value="name">{t("sortName")}</option>
-        </select>
-      </label>
-      <button className="btn btn-ghost" type="submit">{t("apply")}</button>
-    </form>
   );
 }
 

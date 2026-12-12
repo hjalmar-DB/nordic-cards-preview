@@ -9,6 +9,7 @@ import {
   type GameId,
 } from "@/lib/games";
 import { orderedReleases, type ReleasePhase } from "@/lib/releases";
+import { filterListings, type ListingQuery } from "@/lib/shop-filter";
 import { normalizeStock, type StockStatus } from "@/lib/stock";
 import { cleanTitle } from "@/lib/titles";
 
@@ -63,14 +64,15 @@ export type Product = {
   purchaseMax: number;
 };
 
-export type ShopQuery = {
-  game?: string;
-  category?: string;
-  kind?: string;
-  stock?: string;
-  sort?: string;
-  q?: string;
-};
+export type ShopQuery = ListingQuery;
+
+const HERO_FAN = [
+  "mega-evolution-elite-trainer-box-mega-lucario-me01",
+  "extra-booster-one-piece-heroines-edition-vol-2-booster-box",
+  "origins-booster-display-origins",
+  "beyond-the-brave-betb",
+  "compendium-of-rathe-booster-box",
+];
 
 export type Subcategory = {
   slug: string;
@@ -142,10 +144,25 @@ export function countForGame(id: GameId): number {
   return products.filter((product) => product.game === id).length;
 }
 
-export function worlds(): Array<Game & { count: number; comingSoon: boolean }> {
+function groupsFor(product: Product): string[] {
+  const groups = [product.categorySlug];
+  if (
+    product.game === "riftbound" &&
+    (product.category === "Starter Decks" || product.category === "Vault Boxes")
+  ) {
+    groups.push("starter-decks-and-vault-boxes");
+  }
+  return groups;
+}
+
+export function worlds(): Array<Game & { count: number; comingSoon: boolean; cover: ProductImage | null }> {
   return GAMES.map((game) => {
     const count = countForGame(game.id);
-    return { ...game, count, comingSoon: count === 0 };
+    const pool = products.filter((product) => product.game === game.id && product.images[0]);
+    const cover =
+      pool.find((product) => /box|etb|display|collection/i.test(`${product.category} ${product.title}`)) ??
+      pool[0];
+    return { ...game, count, comingSoon: count === 0, cover: cover?.images[0] ?? null };
   });
 }
 
@@ -208,45 +225,18 @@ function stockRank(status: StockStatus): number {
 }
 
 export function filterProducts(query: ShopQuery): Product[] {
-  let list = products.slice();
-  if (query.game && query.game !== "all") {
-    list = list.filter((product) => product.game === query.game);
-  }
-  if (query.category && query.category !== "all") {
-    const game = query.game ? gameById(query.game) : undefined;
-    const sub = game ? subcategoryBySlug(game.id, query.category) : undefined;
-    if (sub) {
-      list = list.filter((product) => sub.categories.includes(product.category));
-    } else {
-      list = list.filter((product) => product.categorySlug === query.category);
-    }
-  }
-  if (query.kind === "sealed" || query.kind === "graded") {
-    list = list.filter((product) => product.kind === query.kind);
-  }
-  if (
-    query.stock === "in_stock" ||
-    query.stock === "low_stock" ||
-    query.stock === "preorder" ||
-    query.stock === "out_of_stock"
-  ) {
-    list = list.filter((product) => product.stock === query.stock);
-  }
-  if (query.q) {
-    const terms = query.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    list = list.filter((product) => terms.every((term) => haystack(product).includes(term)));
-  }
-  const sort = query.sort ?? "featured";
-  const sorted = list.slice();
-  if (sort === "price-asc") sorted.sort((a, b) => a.priceISK - b.priceISK || a.title.localeCompare(b.title));
-  else if (sort === "price-desc") sorted.sort((a, b) => b.priceISK - a.priceISK || a.title.localeCompare(b.title));
-  else if (sort === "name") sorted.sort((a, b) => a.title.localeCompare(b.title));
-  else {
-    sorted.sort(
-      (a, b) => stockRank(a.stock) - stockRank(b.stock) || a.title.localeCompare(b.title),
-    );
-  }
-  return sorted;
+  const wrapped = products.map((product) => ({
+    product,
+    game: product.game,
+    categorySlug: product.categorySlug,
+    groups: groupsFor(product),
+    kind: product.kind,
+    stock: product.stock,
+    priceISK: product.priceISK,
+    title: product.title,
+    hay: haystack(product),
+  }));
+  return filterListings(wrapped, query).map((item) => item.product);
 }
 
 export function relatedProducts(product: Product, limit = 4): Product[] {
@@ -279,6 +269,11 @@ export function slabCase(limit = 4): Product[] {
 
 export function heroProduct(): Product {
   return getProduct("30th-celebration-booster-pack") ?? products[0];
+}
+
+export function heroFan(): Product[] {
+  const picked = HERO_FAN.map((slug) => getProduct(slug)).filter((product): product is Product => Boolean(product));
+  return picked.length > 0 ? picked : [heroProduct()];
 }
 
 export function calendar(now: Date): Array<{
@@ -321,5 +316,6 @@ export function parseShopQuery(
     stock: one("stock"),
     sort: one("sort"),
     q: one("q"),
+    price: one("price"),
   };
 }

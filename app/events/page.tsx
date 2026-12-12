@@ -17,6 +17,7 @@ export default function EventsPage() {
       <p className="eyebrow"><T k="weekendKicker" /></p>
       <h1 className="text-5xl"><T k="eventsTitle" /></h1>
       <p className="lede"><T k="eventsLede" /></p>
+      <p className="sample-note"><T k="sampleSchedule" /></p>
       <p className="text-muted">{SHOP.street}, {SHOP.postal} {SHOP.city}. <T k="prerelease" /></p>
       <Suspense fallback={<div className="skeleton" />}>
         <EventsLive />

@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Gallery, QtyAdd, StickyBuy, StockBadge } from "@/components/catalog-ui";
 import { T } from "@/components/i18n";
-import { toCartItem, ProductGrid } from "@/components/product-card";
+import { ProductGrid } from "@/components/product-card";
+import { toCardView, toCartItem } from "@/lib/card-view";
 import { getProduct, getProducts, relatedProducts } from "@/lib/catalog";
 import { formatKr } from "@/lib/format";
 
@@ -44,7 +45,7 @@ async function ProductBody({ params }: { params: Promise<{ slug: string }> }) {
   const product = getProduct(slug);
   if (!product) notFound();
   const related = relatedProducts(product);
-  const item = toCartItem(product);
+  const item = toCartItem(toCardView(product));
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -68,7 +69,7 @@ async function ProductBody({ params }: { params: Promise<{ slug: string }> }) {
   };
 
   return (
-    <div className="wrap page">
+    <div className="wrap page product-page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <nav aria-label="Breadcrumb" className="text-sm text-muted">
         <Link href="/shop"><T k="shop" /></Link>
@@ -77,27 +78,29 @@ async function ProductBody({ params }: { params: Promise<{ slug: string }> }) {
         {" / "}
         <Link href={`/category/${product.game}/${product.categorySlug}`}>{product.categoryLabel}</Link>
       </nav>
-      <div className="mt-5 grid gap-8 md:grid-cols-2">
+      <div className="product-split">
         <Gallery images={product.images} title={product.title} />
         <div>
-          <p className="eyebrow">{product.gameName} · {product.categoryLabel}</p>
-          <h1 className="m-0 text-4xl md:text-5xl" style={{ textWrap: "balance" }}>{product.title}</h1>
-          <div className="mt-3 flex flex-wrap items-center gap-3">
-            <StockBadge status={product.stock} count={product.stockCount} />
-            <span className="text-sm text-muted">{tSku(product.sku)}</span>
-          </div>
-          <p className="price mt-4 text-3xl">{formatKr(product.priceISK)}</p>
-          <p className="text-sm text-muted"><T k="inclVat" /></p>
-          <p className="text-sm text-muted"><T k="pickupNote" /></p>
-          {product.maxPerCustomer ? (
-            <p className="text-sm text-gold-2"><T k="maxNote" v={{ n: product.maxPerCustomer }} /></p>
-          ) : null}
-          <div className="mt-4 hidden md:block">
-            <QtyAdd item={item} />
-          </div>
+          <aside className="buy-box">
+            <p className="eyebrow">{product.gameName} · {product.categoryLabel}</p>
+            <h1 className="m-0 text-3xl md:text-5xl" style={{ textWrap: "balance" }}>{product.title}</h1>
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              <StockBadge status={product.stock} count={product.stockCount} />
+              <span className="text-sm text-muted">{tSku(product.sku)}</span>
+            </div>
+            <p className="price mt-4 text-3xl">{formatKr(product.priceISK)}</p>
+            <p className="text-sm text-muted"><T k="inclVat" /></p>
+            <p className="text-sm text-muted"><T k="pickupNote" /></p>
+            {product.maxPerCustomer ? (
+              <p className="text-sm text-gold-2"><T k="maxNote" v={{ n: product.maxPerCustomer }} /></p>
+            ) : null}
+            <div className="mt-4 hidden md:block">
+              <QtyAdd item={item} />
+            </div>
+          </aside>
           <h2 className="mt-8 text-2xl"><T k="description" /></h2>
           {product.description.split(/\n{2,}/).map((paragraph) => (
-            <p key={paragraph.slice(0, 24)} className="text-muted whitespace-pre-line">{paragraph}</p>
+            <p key={paragraph.slice(0, 40)} className="text-muted whitespace-pre-line">{paragraph}</p>
           ))}
         </div>
       </div>

@@ -1,64 +1,76 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 import { AddButton, StockBadge } from "@/components/catalog-ui";
-import type { CartInput } from "@/components/cart";
+import { toCardView, toCartItem, type CardSource, type CardView } from "@/lib/card-view";
 import { formatKr } from "@/lib/format";
-import type { Product } from "@/lib/catalog";
 
-export function toCartItem(product: Product): CartInput {
-  return {
-    id: product.id,
-    slug: product.slug,
-    title: product.title,
-    priceISK: product.priceISK,
-    image: product.images[0]?.url ?? "",
-    alt: product.images[0]?.alt ?? product.title,
-    max: product.purchaseMax,
-    stock: product.stock,
-  };
-}
+export type { CardView };
+export { toCardView, toCartItem };
 
-export function ProductCard({ product, priority = false }: { product: Product; priority?: boolean }) {
-  const image = product.images[0];
+export function ProductCard({ card, priority = false }: { card: CardView; priority?: boolean }) {
+  const reduce = useRef(false);
+
+  useEffect(() => {
+    reduce.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }, []);
+
   return (
-    <article className="product-card">
-      <Link href={`/product/${product.slug}`} className="stage block relative">
-        {image ? (
-          <Image
-            src={image.url}
-            alt={image.alt}
-            fill
-            sizes="(max-width: 800px) 46vw, 22vw"
-            priority={priority}
-          />
+    <article
+      className="product-card tilt-card"
+      onPointerMove={(event) => {
+        if (reduce.current || event.pointerType !== "mouse") return;
+        const el = event.currentTarget;
+        const rect = el.getBoundingClientRect();
+        const px = (event.clientX - rect.left) / rect.width;
+        const py = (event.clientY - rect.top) / rect.height;
+        el.style.setProperty("--ry", `${(px - 0.5) * 12}deg`);
+        el.style.setProperty("--rx", `${(0.5 - py) * 10}deg`);
+        el.style.setProperty("--mx", `${px * 100}%`);
+        el.style.setProperty("--my", `${py * 100}%`);
+      }}
+      onPointerLeave={(event) => {
+        const el = event.currentTarget;
+        el.style.removeProperty("--rx");
+        el.style.removeProperty("--ry");
+        el.style.removeProperty("--mx");
+        el.style.removeProperty("--my");
+      }}
+    >
+      <Link href={`/product/${card.slug}`} className="stage block relative">
+        {card.image ? (
+          <Image src={card.image} alt={card.alt} fill sizes="(max-width: 800px) 46vw, 22vw" priority={priority} />
         ) : null}
         <span className="foil-sheen" aria-hidden="true" />
+        <span className="holo-glare" aria-hidden="true" />
+        <span className="stage-badge">
+          <StockBadge status={card.stock} count={card.stockCount} />
+        </span>
       </Link>
       <div className="card-body">
-        <div className="flex items-center justify-between gap-2">
-          <p className="m-0 text-xs text-gold-2">{product.gameName}</p>
-          <StockBadge status={product.stock} count={product.stockCount} />
-        </div>
+        <p className="m-0 text-xs tracking-wide text-gold-2">{card.gameName}</p>
         <h2 className="card-title line-clamp-2">
-          <Link href={`/product/${product.slug}`} title={product.title}>
-            {product.title}
+          <Link href={`/product/${card.slug}`} title={card.title}>
+            {card.title}
           </Link>
         </h2>
-        <p className="m-0 text-xs text-muted">{product.categoryLabel}</p>
+        <p className="m-0 text-xs text-muted">{card.categoryLabel}</p>
         <div className="flex items-center justify-between gap-2">
-          <p className="price m-0">{formatKr(product.priceISK)}</p>
-          <AddButton item={toCartItem(product)} compact />
+          <p className="price m-0">{formatKr(card.priceISK)}</p>
+          <AddButton item={toCartItem(card)} compact />
         </div>
       </div>
     </article>
   );
 }
 
-export function ProductGrid({ products, priorityCount = 0 }: { products: Product[]; priorityCount?: number }) {
+export function ProductGrid({ products, priorityCount = 0 }: { products: CardSource[]; priorityCount?: number }) {
   return (
     <div className="grid-products">
       {products.map((product, index) => (
-        <ProductCard key={product.id} product={product} priority={index < priorityCount} />
+        <ProductCard key={product.id} card={toCardView(product)} priority={index < priorityCount} />
       ))}
     </div>
   );
