@@ -1,0 +1,17 @@
+# Frankfurt free web service. Render sets PORT; `npm start` binds 0.0.0.0:$PORT.
+services:
+  - type: web
+    name: nordic-cards
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "22.24.0"
+      - key: NODE_ENV
+        value: production
+      - key: PAYMENT_PROVIDER
+        value: mock
