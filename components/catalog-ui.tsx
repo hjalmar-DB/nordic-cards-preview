@@ -127,7 +127,7 @@ export function Gallery({ images, title }: { images: { url: string; alt: string 
         onPointerLeave={() => setZoom(false)}
       >
         <div className={`gallery-zoom${zoom ? " is-zoomed" : ""}`} style={{ transformOrigin: origin }}>
-          <Image src={image.url} alt={image.alt} fill sizes="(max-width: 800px) 92vw, 640px" priority />
+          <Image src={image.url} alt={image.alt} fill sizes="(max-width: 800px) 92vw, 640px" priority className="fade-photo" />
         </div>
         <span className="foil-sheen" aria-hidden="true" />
       </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useI18n, useT } from "@/components/i18n";
 import { formatDate } from "@/lib/format";
@@ -14,6 +15,8 @@ export type TickerItem = {
   date: string;
   href: string;
   phase: ReleasePhase;
+  image?: string;
+  alt?: string;
 };
 
 export function ReleaseTicker({ items }: { items: TickerItem[] }) {
@@ -27,12 +30,19 @@ export function ReleaseTicker({ items }: { items: TickerItem[] }) {
       <ol className="timeline">
         {items.map((item) => (
           <li key={item.id} className={`timeline-item ${item.phase}`}>
-            <time dateTime={item.date}>{formatDate(item.date, locale)}</time>
             <Link href={item.href}>
-              <span className="timeline-game">{item.gameName}</span>
-              <strong>{item.name}</strong>
-              <span className={`badge badge-${item.phase === "upcoming" ? "preorder" : "in_stock"}`}>
-                {item.phase === "upcoming" ? t("preorder") : t("outNow")}
+              {item.image ? (
+                <span className="timeline-thumb">
+                  <Image src={item.image} alt={item.alt || item.name} fill sizes="64px" className="fade-photo" />
+                </span>
+              ) : null}
+              <span className="timeline-copy">
+                <time dateTime={item.date}>{formatDate(item.date, locale)}</time>
+                <span className="timeline-game">{item.gameName}</span>
+                <strong>{item.name}</strong>
+                <span className={`badge badge-${item.phase === "upcoming" ? "preorder" : "in_stock"}`}>
+                  {item.phase === "upcoming" ? t("preorder") : t("outNow")}
+                </span>
               </span>
             </Link>
           </li>

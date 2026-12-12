@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { formatKr } from "@/lib/format";
 
 export type FanCard = {
   slug: string;
@@ -16,30 +15,24 @@ export type FanCard = {
 
 export function HeroFan({ cards }: { cards: FanCard[] }) {
   return (
-    <div className="fan" aria-label="Featured products">
-      {cards.map((card, index) => (
-        <Link
-          key={card.slug}
-          href={`/product/${card.slug}`}
-          className="fan-card"
-          style={{ ["--i" as string]: index, ["--n" as string]: cards.length, ["--accent" as string]: card.accent }}
-        >
-          <span className="fan-photo">
+    <div className="shelf" aria-label="Featured products">
+      {cards.slice(0, 3).map((card, index) => (
+        <Link key={card.slug} href={`/product/${card.slug}`} className="shelf-card">
+          <span className="shelf-photo">
             {card.image ? (
               <Image
                 src={card.image}
                 alt={card.alt}
                 fill
-                sizes="180px"
-                priority={index === 2}
+                sizes="(max-width: 800px) 30vw, 220px"
+                priority={index === 0}
+                className="fade-photo"
               />
             ) : null}
-            <span className="foil-sheen" aria-hidden="true" />
           </span>
-          <span className="fan-meta">
+          <span className="shelf-meta">
             <span>{card.gameName}</span>
             <strong>{card.title}</strong>
-            <span className="price">{formatKr(card.priceISK)}</span>
           </span>
         </Link>
       ))}

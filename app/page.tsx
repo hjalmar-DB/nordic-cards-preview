@@ -8,7 +8,7 @@ import { LiveCalendar } from "@/components/live-calendar";
 import { ProductCard, ProductGrid } from "@/components/product-card";
 import { toCardView } from "@/lib/card-view";
 import { Rail } from "@/components/rail";
-import { heroFan, newDrops, preorders, slabCase, worlds } from "@/lib/catalog";
+import { getProduct, heroFan, newDrops, preorders, slabCase, worlds } from "@/lib/catalog";
 import { gameById } from "@/lib/games";
 import { WEEKLY_EVENTS } from "@/lib/events";
 import { SHOP } from "@/lib/dropp";
@@ -27,21 +27,22 @@ export default function HomePage() {
   const upcoming = preorders();
   const slabs = slabCase(4);
   const worldList = worlds();
+  const roomShots = [
+    "journey-together-elite-trainer-box-sv09",
+    "the-dominance-of-god-booster-box",
+    "compendium-of-rathe-booster-box",
+  ]
+    .map((slug) => getProduct(slug))
+    .filter((product) => product != null);
 
   return (
     <>
       <section className="wrap hero-grid">
         <div>
-          <p className="eyebrow">
-            <T k="heroKicker" />
-          </p>
           <h1 className="display">
             <T k="heroTitle" />
-            <span className="holo-text">
-              <T k="heroEm" />
-            </span>
           </h1>
-          <p className="lede mt-5">
+          <p className="lede mt-4">
             <T k="heroLede" />
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
@@ -53,12 +54,7 @@ export default function HomePage() {
             </Link>
           </div>
         </div>
-        <div>
-          <p className="fan-caption">
-            <T k="fanCaption" />
-          </p>
-          <HeroFan cards={fan} />
-        </div>
+        <HeroFan cards={fan} />
       </section>
 
       <ul className="trust-strip wrap" aria-label="Trust">
@@ -100,10 +96,11 @@ export default function HomePage() {
               {game.cover ? (
                 <Image
                   src={game.cover.url}
-                  alt=""
+                  alt={game.cover.alt}
                   fill
-                  sizes="(max-width: 800px) 100vw, 30vw"
-                  className="tile-photo"
+                  sizes="(max-width: 800px) 50vw, 25vw"
+                  className="tile-photo fade-photo"
+                  style={{ objectFit: "cover", objectPosition: game.id === "digimon" ? "12% center" : "center" }}
                 />
               ) : null}
               <span className="game-shade" aria-hidden="true" />
@@ -204,20 +201,35 @@ export default function HomePage() {
             <Link className="btn btn-gold mt-4" href="/events">
               <T k="seeSchedule" />
             </Link>
+            <ul className="event-list">
+              {WEEKLY_EVENTS.map((event) => (
+                <li key={event.id}>
+                  <p className="m-0 text-xs uppercase tracking-widest text-gold-2">{event.game}</p>
+                  <p className="serif m-0 text-2xl">{event.titleEn}</p>
+                  <p className="m-0 text-sm text-muted">
+                    {event.weekdayEn} · {event.start}–{event.end}
+                    {" · "}
+                    {event.entry === "free" ? <T k="freeEntry" /> : <T k="paidEntry" />}
+                  </p>
+                </li>
+              ))}
+            </ul>
           </div>
-          <ul className="event-list">
-            {WEEKLY_EVENTS.map((event) => (
-              <li key={event.id}>
-                <p className="m-0 text-xs uppercase tracking-widest text-gold-2">{event.game}</p>
-                <p className="serif m-0 text-2xl">{event.titleEn}</p>
-                <p className="m-0 text-sm text-muted">
-                  {event.weekdayEn} · {event.start}–{event.end}
-                  {" · "}
-                  {event.entry === "free" ? <T k="freeEntry" /> : <T k="paidEntry" />}
-                </p>
-              </li>
+          <div className="room-photos">
+            {roomShots.map((product) => (
+              <Link key={product.id} href={`/product/${product.slug}`} className="room-photo">
+                {product.images[0] ? (
+                  <Image
+                    src={product.images[0].url}
+                    alt={product.images[0].alt}
+                    fill
+                    sizes="(max-width: 800px) 40vw, 220px"
+                    className="fade-photo"
+                  />
+                ) : null}
+              </Link>
             ))}
-          </ul>
+          </div>
         </div>
       </section>
 

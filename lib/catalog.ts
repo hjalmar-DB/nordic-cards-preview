@@ -70,9 +70,18 @@ const HERO_FAN = [
   "mega-evolution-elite-trainer-box-mega-lucario-me01",
   "extra-booster-one-piece-heroines-edition-vol-2-booster-box",
   "origins-booster-display-origins",
-  "beyond-the-brave-betb",
-  "compendium-of-rathe-booster-box",
 ];
+
+const COMING_COVERS: Partial<Record<GameId, ProductImage>> = {
+  digimon: {
+    url: "/art/digimon-timeless-bonds.webp",
+    alt: "Digimon Card Game Timeless Bonds booster pack, official product photo.",
+  },
+  "magic-the-gathering": {
+    url: "/art/magic-aetherdrift.png",
+    alt: "Magic: The Gathering Aetherdrift Play Booster display.",
+  },
+};
 
 export type Subcategory = {
   slug: string;
@@ -162,7 +171,12 @@ export function worlds(): Array<Game & { count: number; comingSoon: boolean; cov
     const cover =
       pool.find((product) => /box|etb|display|collection/i.test(`${product.category} ${product.title}`)) ??
       pool[0];
-    return { ...game, count, comingSoon: count === 0, cover: cover?.images[0] ?? null };
+    return {
+      ...game,
+      count,
+      comingSoon: count === 0,
+      cover: cover?.images[0] ?? COMING_COVERS[game.id] ?? null,
+    };
   });
 }
 
@@ -276,6 +290,18 @@ export function heroFan(): Product[] {
   return picked.length > 0 ? picked : [heroProduct()];
 }
 
+function productForRelease(release: { game: GameId; name: string; match?: string }): Product | undefined {
+  if (release.match) {
+    const matched = products.find((product) => product.rawTitle.includes(release.match!));
+    if (matched) return matched;
+  }
+  const words = release.name.toLowerCase().split(/\s+/).filter((word) => word.length > 3);
+  const named = products.find(
+    (product) => product.game === release.game && words.some((word) => product.rawTitle.toLowerCase().includes(word)),
+  );
+  return named ?? products.find((product) => product.game === release.game);
+}
+
 export function calendar(now: Date): Array<{
   id: string;
   game: GameId;
@@ -284,12 +310,13 @@ export function calendar(now: Date): Array<{
   date: string;
   href: string;
   phase: ReleasePhase;
+  image: string;
+  alt: string;
 }> {
   return orderedReleases(now).map((release) => {
-    const match = release.match
-      ? products.find((product) => product.rawTitle.includes(release.match!))
-      : undefined;
+    const match = productForRelease(release);
     const game = gameById(release.game);
+    const image = match?.images[0];
     return {
       id: release.id,
       game: release.game,
@@ -298,6 +325,8 @@ export function calendar(now: Date): Array<{
       date: release.date,
       href: match ? `/product/${match.slug}` : release.href,
       phase: release.phase,
+      image: image?.url ?? "",
+      alt: image?.alt ?? release.name,
     };
   });
 }

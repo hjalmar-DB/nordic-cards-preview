@@ -26,8 +26,8 @@ export function ProductCard({ card, priority = false }: { card: CardView; priori
         const rect = el.getBoundingClientRect();
         const px = (event.clientX - rect.left) / rect.width;
         const py = (event.clientY - rect.top) / rect.height;
-        el.style.setProperty("--ry", `${(px - 0.5) * 12}deg`);
-        el.style.setProperty("--rx", `${(0.5 - py) * 10}deg`);
+        el.style.setProperty("--ry", `${(px - 0.5) * 6}deg`);
+        el.style.setProperty("--rx", `${(0.5 - py) * 5}deg`);
         el.style.setProperty("--mx", `${px * 100}%`);
         el.style.setProperty("--my", `${py * 100}%`);
       }}
@@ -41,7 +41,7 @@ export function ProductCard({ card, priority = false }: { card: CardView; priori
     >
       <Link href={`/product/${card.slug}`} className="stage block relative">
         {card.image ? (
-          <Image src={card.image} alt={card.alt} fill sizes="(max-width: 800px) 46vw, 22vw" priority={priority} />
+          <Image src={card.image} alt={card.alt} fill sizes="(max-width: 800px) 46vw, 22vw" priority={priority} className="fade-photo" />
         ) : null}
         <span className="foil-sheen" aria-hidden="true" />
         <span className="holo-glare" aria-hidden="true" />
