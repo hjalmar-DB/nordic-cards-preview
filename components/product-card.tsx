@@ -18,28 +18,29 @@ export function ProductCard({ card, priority = false }: { card: CardView; priori
   }, []);
 
   return (
-    <article
-      className="product-card tilt-card"
-      onPointerMove={(event) => {
-        if (reduce.current || event.pointerType !== "mouse") return;
-        const el = event.currentTarget;
-        const rect = el.getBoundingClientRect();
-        const px = (event.clientX - rect.left) / rect.width;
-        const py = (event.clientY - rect.top) / rect.height;
-        el.style.setProperty("--ry", `${(px - 0.5) * 6}deg`);
-        el.style.setProperty("--rx", `${(0.5 - py) * 5}deg`);
-        el.style.setProperty("--mx", `${px * 100}%`);
-        el.style.setProperty("--my", `${py * 100}%`);
-      }}
-      onPointerLeave={(event) => {
-        const el = event.currentTarget;
-        el.style.removeProperty("--rx");
-        el.style.removeProperty("--ry");
-        el.style.removeProperty("--mx");
-        el.style.removeProperty("--my");
-      }}
-    >
-      <Link href={`/product/${card.slug}`} className="stage block relative">
+    <article className="product-card">
+      <Link
+        href={`/product/${card.slug}`}
+        className="stage tilt-card block relative"
+        onPointerMove={(event) => {
+          if (reduce.current || event.pointerType !== "mouse") return;
+          const el = event.currentTarget;
+          const rect = el.getBoundingClientRect();
+          const px = (event.clientX - rect.left) / rect.width;
+          const py = (event.clientY - rect.top) / rect.height;
+          el.style.setProperty("--ry", `${(px - 0.5) * 6}deg`);
+          el.style.setProperty("--rx", `${(0.5 - py) * 5}deg`);
+          el.style.setProperty("--mx", `${px * 100}%`);
+          el.style.setProperty("--my", `${py * 100}%`);
+        }}
+        onPointerLeave={(event) => {
+          const el = event.currentTarget;
+          el.style.removeProperty("--rx");
+          el.style.removeProperty("--ry");
+          el.style.removeProperty("--mx");
+          el.style.removeProperty("--my");
+        }}
+      >
         {card.image ? (
           <Image src={card.image} alt={card.alt} fill sizes="(max-width: 800px) 46vw, 22vw" priority={priority} className="fade-photo" />
         ) : null}

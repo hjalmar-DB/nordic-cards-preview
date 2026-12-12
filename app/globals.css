@@ -1,10 +1,11 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-manrope), "Segoe UI", sans-serif;
-  --font-serif: var(--font-syne), var(--font-manrope), sans-serif;
+  --font-sans: var(--font-geist-sans), "Segoe UI", sans-serif;
+  --font-serif: var(--font-geist-sans), "Segoe UI", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --color-ink: #f4efe8;
-  --color-muted: #c9c2d4;
+  --color-muted: #ddd6e8;
   --color-navy: #09080c;
   --color-navy-2: #100e16;
   --color-panel: #16141e;
@@ -29,6 +30,9 @@
 
 html {
   scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-synthesis: none;
 }
 
 body {
@@ -37,6 +41,7 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+  font-weight: 400;
   font-size: 16px;
   line-height: 1.55;
 }
@@ -75,8 +80,9 @@ h3,
 .serif {
   font-family: var(--font-serif);
   font-weight: 700;
-  letter-spacing: -0.045em;
-  line-height: 0.98;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  text-rendering: optimizeLegibility;
 }
 
 .wrap {
@@ -96,9 +102,9 @@ h3,
 .display {
   margin: 0;
   font-family: var(--font-serif);
-  font-weight: 800;
-  letter-spacing: -0.055em;
-  line-height: 0.92;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
 }
 
 .section-title {
@@ -121,9 +127,10 @@ h3,
 .eyebrow {
   margin: 0 0 0.75rem;
   color: var(--color-gold-2);
+  font-family: var(--font-mono);
   font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
+  font-weight: 500;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
@@ -195,9 +202,9 @@ h3,
 }
 
 @keyframes pop {
-  0% { transform: scale(1); }
-  40% { transform: scale(1.16); }
-  100% { transform: scale(1); }
+  0% { opacity: 1; }
+  40% { opacity: 0.72; }
+  100% { opacity: 1; }
 }
 
 .field {
@@ -343,9 +350,11 @@ h3,
 }
 
 .price {
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   color: #fff;
-  font-weight: 700;
+  font-weight: 500;
+  letter-spacing: 0;
 }
 
 .grid-products {
@@ -484,7 +493,7 @@ h3,
 .game-copy strong {
   font-family: var(--font-serif);
   font-size: 1.35rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.04em;
   line-height: 0.95;
   max-width: 12ch;
@@ -868,7 +877,7 @@ h3,
 .wordmark strong {
   font-family: var(--font-serif);
   font-size: 1.15rem;
-  font-weight: 750;
+  font-weight: 700;
   letter-spacing: -0.04em;
 }
 
@@ -916,7 +925,7 @@ h3,
   background: #f4efe8;
   color: #141018;
   font-size: 0.68rem;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.1rem;
   text-align: center;
 }
@@ -1073,7 +1082,7 @@ h3,
   background: #f4efe8;
   color: #141018;
   font-size: 0.72rem;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
 }
 
@@ -1104,10 +1113,10 @@ h3,
 .footer-mark {
   margin: 0;
   font-family: var(--font-serif);
-  font-weight: 800;
+  font-weight: 700;
   font-size: clamp(3rem, 10vw, 6rem);
-  letter-spacing: -0.06em;
-  line-height: 0.86;
+  letter-spacing: -0.025em;
+  line-height: 1;
   color: #f4efe8;
 }
 

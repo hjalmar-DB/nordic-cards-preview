@@ -1,22 +1,28 @@
 import type { Metadata, Viewport } from "next";
-import { Manrope, Syne } from "next/font/google";
+import localFont from "next/font/local";
 import { Shell } from "@/components/chrome";
 import { SHOP } from "@/lib/dropp";
 import { siteUrl } from "@/lib/format";
 import "./globals.css";
 
-const sans = Manrope({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-manrope",
+const sans = localFont({
+  src: [
+    { path: "../node_modules/geist/dist/fonts/geist-sans/Geist-Regular.woff2", weight: "400", style: "normal" },
+    { path: "../node_modules/geist/dist/fonts/geist-sans/Geist-Medium.woff2", weight: "500", style: "normal" },
+    { path: "../node_modules/geist/dist/fonts/geist-sans/Geist-SemiBold.woff2", weight: "600", style: "normal" },
+    { path: "../node_modules/geist/dist/fonts/geist-sans/Geist-Bold.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--font-geist-sans",
   display: "swap",
 });
 
-const display = Syne({
-  subsets: ["latin"],
-  weight: ["600", "700", "800"],
-  variable: "--font-syne",
+const mono = localFont({
+  src: [
+    { path: "../node_modules/geist/dist/fonts/geist-mono/GeistMono-Medium.woff2", weight: "500", style: "normal" },
+  ],
+  variable: "--font-geist-mono",
   display: "swap",
+  adjustFontFallback: false,
 });
 
 const url = siteUrl();
@@ -33,7 +39,7 @@ export const metadata: Metadata = {
   authors: [{ name: SHOP.legalName }],
   openGraph: {
     title: "Nordic Cards & Games",
-    description: "Sealed drops, singles and graded slabs, packed in Reykjavík.",
+    description: "Pokémon, One Piece, Lorcana and more. In store in Reykjavík or delivered to your door.",
     locale: "en_IS",
     type: "website",
   },
@@ -67,7 +73,7 @@ const jsonLd = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${sans.variable} ${display.variable} h-full antialiased`}>
+    <html lang="en" className={`${sans.variable} ${mono.variable} h-full`}>
       <body className="min-h-full">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <Shell>{children}</Shell>
