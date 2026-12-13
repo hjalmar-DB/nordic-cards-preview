@@ -29,23 +29,32 @@ const url = siteUrl();
 export const metadata: Metadata = {
   metadataBase: new URL(url),
   title: {
-    default: "Nordic Cards & Games",
-    template: "%s · Nordic Cards & Games",
+    default: "TCG101",
+    template: "%s · TCG101",
   },
   description:
-    "Premium trading cards in Reykjavík. Sealed product, graded slabs and weekend tournaments from Ármúli 29. Prices in ISK, Dropp pickup, VSK included.",
-  applicationName: "Nordic Cards & Games",
+    "Pokémon, One Piece, Lorcana and more. In store in Reykjavík or delivered to your door.",
+  applicationName: "TCG101",
   authors: [{ name: SHOP.legalName }],
+  icons: {
+    icon: [
+      { url: "/brand/favicon/favicon.svg", type: "image/svg+xml" },
+      { url: "/brand/favicon/favicon.ico" },
+    ],
+    apple: "/brand/favicon/apple-touch-icon.png",
+  },
+  manifest: "/brand/favicon/site.webmanifest",
   openGraph: {
-    title: "Nordic Cards & Games",
+    title: "TCG101",
     description: "Pokémon, One Piece, Lorcana and more. In store in Reykjavík or delivered to your door.",
+    images: [{ url: "/brand/favicon/og-image.png", alt: "TCG101" }],
     locale: "en_IS",
     type: "website",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#09080c",
+  themeColor: "#F6F7FB",
   width: "device-width",
   initialScale: 1,
 };

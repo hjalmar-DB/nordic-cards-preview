@@ -33,7 +33,7 @@ export async function generateMetadata({
   if (!game) return { title: "Shop" };
   return {
     title: game.name,
-    description: `${game.tagline} Shop ${game.name} at Nordic Cards & Games, Reykjavík.`,
+    description: `${game.tagline} Shop ${game.name} at TCG101, Reykjavík.`,
   };
 }
 

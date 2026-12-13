@@ -35,7 +35,7 @@ export function droppPoint(id: string): DroppPoint | undefined {
 }
 
 export const SHOP = {
-  name: "Nordic Cards & Games",
+  name: "TCG101",
   legalName: "Nordiccardsngames ehf",
   street: "Ármúli 29",
   postal: "108",

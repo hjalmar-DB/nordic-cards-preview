@@ -5,7 +5,7 @@ import { T } from "@/components/i18n";
 import { GridSkeleton, ProductGrid } from "@/components/product-card";
 import { searchProducts } from "@/lib/catalog";
 
-export const metadata: Metadata = { title: "Search", description: "Search the Nordic Cards & Games catalog." };
+export const metadata: Metadata = { title: "Search", description: "Search the TCG101 catalog." };
 
 export default function SearchPage({
   searchParams,

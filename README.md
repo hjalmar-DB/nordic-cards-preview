@@ -1,4 +1,4 @@
-# Nordic Cards & Games
+# TCG101
 
 A premium rebuild of the Reykjavík trading-card shop [ncards.is](https://ncards.is). English by default, Icelandic from the header toggle. The catalog is a snapshot of the public product API, not a live connection to their database.
 

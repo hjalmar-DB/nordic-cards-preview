@@ -67,9 +67,11 @@ export type Product = {
 export type ShopQuery = ListingQuery;
 
 const HERO_FAN = [
-  "mega-evolution-elite-trainer-box-mega-lucario-me01",
+  "journey-together-elite-trainer-box-sv09",
   "extra-booster-one-piece-heroines-edition-vol-2-booster-box",
+  "mega-evolution-elite-trainer-box-mega-lucario-me01",
   "origins-booster-display-origins",
+  "beyond-the-brave-betb",
 ];
 
 const COMING_COVERS: Partial<Record<GameId, ProductImage>> = {
@@ -94,7 +96,7 @@ const NEW_SET =
 
 function altFor(title: string, gameName: string, category: string, index: number, total: number): string {
   const view = total > 1 ? ` Photo ${index + 1} of ${total}.` : "";
-  return `${title}. ${gameName} ${category}, product photo from Nordic Cards & Games.${view}`;
+  return `${title}. ${gameName} ${category}, product photo from TCG101.${view}`;
 }
 
 function normalize(raw: RawProduct): Product {

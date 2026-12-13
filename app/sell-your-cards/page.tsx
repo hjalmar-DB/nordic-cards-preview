@@ -5,7 +5,7 @@ import { SHOP } from "@/lib/dropp";
 
 export const metadata: Metadata = {
   title: "Sell your cards",
-  description: "Sell sealed product, singles or graded slabs to Nordic Cards & Games in Reykjavík.",
+  description: "Sell sealed product, singles or graded slabs to TCG101 in Reykjavík.",
 };
 
 const blocks = [

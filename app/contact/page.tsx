@@ -5,7 +5,7 @@ import { SHOP } from "@/lib/dropp";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Email, phone and visit Nordic Cards & Games at Ármúli 29, Reykjavík.",
+  description: "Email, phone and visit TCG101 at Ármúli 29, Reykjavík.",
 };
 
 export default function ContactPage() {

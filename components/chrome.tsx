@@ -5,7 +5,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { CartProvider, useCart } from "@/components/cart";
 import { I18nProvider, useI18n, useT } from "@/components/i18n";
-import { Logo } from "@/components/logo";
 import { formatKr } from "@/lib/format";
 import { SHOP } from "@/lib/dropp";
 
@@ -122,13 +121,12 @@ export function Header() {
 
   return (
     <header className="site-header">
+      <div className="element-stripe" aria-hidden="true">
+        <span /><span /><span /><span /><span />
+      </div>
       <div className="wrap nav-bar">
-        <Link href="/" className="wordmark">
-          <Logo />
-          <span>
-            <small>Reykjavík</small>
-            <strong>Nordic Cards</strong>
-          </span>
+        <Link href="/" className="wordmark" aria-label="TCG101">
+          <img src="/brand/logo/horizontal/tcg101-horizontal-on-light.svg" alt="" width={168} height={36} />
         </Link>
         <nav className="desktop-nav" aria-label="Primary">
           {LINKS.map((link) => (
@@ -433,14 +431,14 @@ export function Footer() {
   return (
     <footer className="site-footer">
       <div className="wrap footer-brand">
-        <p className="footer-mark">Nordic Cards</p>
+        <img src="/brand/logo/horizontal/tcg101-horizontal-on-dark.svg" alt="TCG101" width={220} height={46} />
         <p className="lede">{t("heroLede")}</p>
       </div>
       <div className="wrap grid gap-8 md:grid-cols-4">
         <div>
           <div className="flex items-center gap-2 text-ink">
-            <Logo size={36} />
-            <strong className="serif text-xl">Cards & Games</strong>
+            <img src="/brand/logo/icon/tcg101-icon-on-dark.svg" alt="" width={36} height={36} />
+            <strong className="serif text-xl">TCG101</strong>
           </div>
           <p>
             <a href={SHOP.map}>{SHOP.street}, {SHOP.postal} {SHOP.city}</a>
