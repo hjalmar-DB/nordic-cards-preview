@@ -1,0 +1,72 @@
+/* TCG101 design tokens v1.0. Generated with the brand kit. */
+@font-face { font-family: 'Geist'; src: url('fonts/Geist-VariableFont_wght.ttf') format('truetype'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Geist Mono'; src: url('fonts/GeistMono-VariableFont_wght.ttf') format('truetype'); font-weight: 100 900; font-display: swap; }
+
+:root {
+  --tcg-bolt: #2B6BFF; /* Bolt Blue, rgb(43 107 255) */
+  --tcg-bolt-600: #1F5BE6; /* Bolt Blue 600, rgb(31 91 230) */
+  --tcg-bolt-400: #4C8DFF; /* Bolt Blue 400, rgb(76 141 255) */
+  --tcg-sun: #FFB81C; /* Sun Yellow, rgb(255 184 28) */
+  --tcg-leaf: #22B35E; /* Leaf Green, rgb(34 179 94) */
+  --tcg-wind: #FF7A1A; /* Wind Orange, rgb(255 122 26) */
+  --tcg-flame: #EE3D3D; /* Flame Red, rgb(238 61 61) */
+  --tcg-flame-600: #D42E2E; /* Flame Red 600, rgb(212 46 46) */
+  --tcg-ink: #0B1020; /* Ink, rgb(11 16 32) */
+  --tcg-ink-800: #151C30; /* Ink 800, rgb(21 28 48) */
+  --tcg-slate: #5B6478; /* Slate, rgb(91 100 120) */
+  --tcg-mist: #9AA3B5; /* Mist, rgb(154 163 181) */
+  --tcg-paper: #F6F7FB; /* Paper, rgb(246 247 251) */
+  --tcg-white: #FFFFFF; /* White, rgb(255 255 255) */
+
+  /* semantic */
+  --tcg-bg: var(--tcg-ink);
+  --tcg-surface: var(--tcg-ink-800);
+  --tcg-text: var(--tcg-paper);
+  --tcg-text-muted: var(--tcg-mist);
+  --tcg-accent: var(--tcg-bolt);
+  --tcg-link: var(--tcg-bolt-400);
+  --tcg-success: var(--tcg-leaf);
+  --tcg-warning: var(--tcg-sun);
+  --tcg-danger: var(--tcg-flame);
+  --tcg-sale: var(--tcg-wind);
+
+  --tcg-font-sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --tcg-font-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  --tcg-text-display: 4.75rem; --tcg-lh-display: 1.0; --tcg-fw-display: 800; --tcg-ls-display: -0.035em;
+  --tcg-text-h1: 3.812rem; --tcg-lh-h1: 1.05; --tcg-fw-h1: 800; --tcg-ls-h1: -0.03em;
+  --tcg-text-h2: 3.062rem; --tcg-lh-h2: 1.1; --tcg-fw-h2: 700; --tcg-ls-h2: -0.025em;
+  --tcg-text-h3: 2.438rem; --tcg-lh-h3: 1.15; --tcg-fw-h3: 700; --tcg-ls-h3: -0.02em;
+  --tcg-text-h4: 1.938rem; --tcg-lh-h4: 1.2; --tcg-fw-h4: 700; --tcg-ls-h4: -0.015em;
+  --tcg-text-h5: 1.562rem; --tcg-lh-h5: 1.3; --tcg-fw-h5: 600; --tcg-ls-h5: -0.01em;
+  --tcg-text-lead: 1.25rem; --tcg-lh-lead: 1.5; --tcg-fw-lead: 400; --tcg-ls-lead: 0;
+  --tcg-text-body: 1rem; --tcg-lh-body: 1.6; --tcg-fw-body: 400; --tcg-ls-body: 0;
+  --tcg-text-small: 0.875rem; --tcg-lh-small: 1.5; --tcg-fw-small: 400; --tcg-ls-small: 0;
+  --tcg-text-label: 0.75rem; --tcg-lh-label: 1.4; --tcg-fw-label: 500; --tcg-ls-label: 0.08em;
+
+  --tcg-radius-sm: 6px;
+  --tcg-radius-md: 10px;
+  --tcg-radius-lg: 14px;
+  --tcg-radius-card: 14px;
+  --tcg-radius-pill: 999px;
+
+  --tcg-space-0: 0px;
+  --tcg-space-1: 4px;
+  --tcg-space-2: 8px;
+  --tcg-space-3: 12px;
+  --tcg-space-4: 16px;
+  --tcg-space-5: 24px;
+  --tcg-space-6: 32px;
+  --tcg-space-7: 48px;
+  --tcg-space-8: 64px;
+  --tcg-space-9: 96px;
+  --tcg-space-10: 128px;
+}
+
+/* light sections */
+.tcg-light { --tcg-bg: var(--tcg-paper); --tcg-surface: var(--tcg-white); --tcg-text: var(--tcg-ink); --tcg-text-muted: var(--tcg-slate); --tcg-link: var(--tcg-bolt-600); }
+
+body { font-family: var(--tcg-font-sans); background: var(--tcg-bg); color: var(--tcg-text); }
+h1, h2, h3 { font-weight: var(--tcg-fw-h1); letter-spacing: var(--tcg-ls-h1); }
+.tcg-price, .tcg-label { font-family: var(--tcg-font-mono); }
+.tcg-label { font-size: var(--tcg-text-label); letter-spacing: var(--tcg-ls-label); text-transform: uppercase; }
