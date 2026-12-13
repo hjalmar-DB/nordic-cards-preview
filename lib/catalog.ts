@@ -281,6 +281,13 @@ export function slabCase(limit = 4): Product[] {
     .slice(0, limit);
 }
 
+export function featuredDrop(): Product {
+  const upcoming = products
+    .filter((product) => product.stock === "preorder" && product.releaseAt)
+    .sort((a, b) => (a.releaseAt ?? "").localeCompare(b.releaseAt ?? ""));
+  return upcoming[0] ?? heroProduct();
+}
+
 export function heroProduct(): Product {
   return getProduct("30th-celebration-booster-pack") ?? products[0];
 }

@@ -24,72 +24,72 @@ export const GAMES: Game[] = [
     id: "pokemon",
     name: "Pokémon",
     tagline: "Gotta collect ’em all.",
-    accent: "#f5d76e",
-    accentSoft: "#1c2438",
+    accent: "#ffcb05",
+    accentSoft: "#3a2208",
     sourceName: "Pokémon",
   },
   {
     id: "one-piece",
     name: "One Piece",
     tagline: "Set sail for greatness.",
-    accent: "#ff5a6a",
-    accentSoft: "#241018",
+    accent: "#e10600",
+    accentSoft: "#3a0c10",
     sourceName: "One Piece",
   },
   {
     id: "yugioh",
     name: "Yu-Gi-Oh!",
     tagline: "Duel. Strategize. Conquer.",
-    accent: "#c9a6ff",
-    accentSoft: "#1a1430",
+    accent: "#7c4dff",
+    accentSoft: "#1a1038",
     sourceName: "Yu-Gi-Oh!",
   },
   {
     id: "riftbound",
     name: "Riftbound",
     tagline: "Cross the rift, claim the realm.",
-    accent: "#7dffa8",
-    accentSoft: "#102018",
+    accent: "#1ee07a",
+    accentSoft: "#062818",
     sourceName: "Riftbound",
   },
   {
     id: "gundam",
     name: "Gundam",
     tagline: "Build. Deploy. Command.",
-    accent: "#8ec5ff",
-    accentSoft: "#101828",
+    accent: "#2f9bff",
+    accentSoft: "#061828",
     sourceName: "Gundam",
   },
   {
     id: "dragon-ball",
     name: "Dragon Ball",
     tagline: "Power up your collection.",
-    accent: "#ffb15a",
-    accentSoft: "#24180e",
+    accent: "#ff8a00",
+    accentSoft: "#2a1604",
     sourceName: "Dragon Ball",
   },
   {
     id: "flesh-and-blood",
     name: "Flesh and Blood",
     tagline: "Bring the battle to the table.",
-    accent: "#ff8b7a",
-    accentSoft: "#241210",
+    accent: "#ff4d3a",
+    accentSoft: "#2a0e0c",
     sourceName: "Flesh and Blood",
   },
   {
     id: "digimon",
     name: "Digimon",
     tagline: "Digivolve your collection.",
-    accent: "#7ee7ff",
-    accentSoft: "#0e1c24",
+    accent: "#ff7a18",
+    accentSoft: "#2a1404",
     sourceName: null,
   },
   {
     id: "magic-the-gathering",
     name: "Magic: The Gathering",
     tagline: "Gather your power.",
-    accent: "#d2b4ff",
-    accentSoft: "#1a1428",
+    accent: "#7a3ff0",
+    accentSoft: "#1a0e32",
     sourceName: null,
   },
 ];
@@ -108,6 +108,10 @@ export function gameFromSource(name: string): Game {
 
 export function gameById(id: string): Game | undefined {
   return GAMES.find((game) => game.id === id);
+}
+
+export function accentForName(name: string): string {
+  return GAMES.find((game) => game.name === name)?.accent ?? "#f4efe8";
 }
 
 export const CATEGORY_SLUGS: Record<string, string> = {

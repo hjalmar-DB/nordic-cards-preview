@@ -1,15 +1,19 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Newsletter } from "@/components/catalog-ui";
+import { AddButton, Newsletter } from "@/components/catalog-ui";
+import { Countdown } from "@/components/countdown";
 import { HeroFan } from "@/components/hero-fan";
 import { T } from "@/components/i18n";
 import { LiveCalendar } from "@/components/live-calendar";
+import { PhotoMarquee } from "@/components/marquee";
 import { ProductCard, ProductGrid } from "@/components/product-card";
-import { toCardView } from "@/lib/card-view";
+import { toCardView, toCartItem } from "@/lib/card-view";
 import { Rail } from "@/components/rail";
-import { getProduct, heroFan, newDrops, preorders, slabCase, worlds } from "@/lib/catalog";
+import { Reveal } from "@/components/reveal";
+import { featuredDrop, getProduct, heroFan, newDrops, preorders, slabCase, worlds } from "@/lib/catalog";
 import { gameById } from "@/lib/games";
+import { formatDate, formatKr } from "@/lib/format";
 import { WEEKLY_EVENTS } from "@/lib/events";
 import { SHOP } from "@/lib/dropp";
 
@@ -27,6 +31,13 @@ export default function HomePage() {
   const upcoming = preorders();
   const slabs = slabCase(4);
   const worldList = worlds();
+  const drop = featuredDrop();
+  const dropImage = drop.images[0];
+  const dropGame = gameById(drop.game);
+  const dropUpcoming = drop.stock === "preorder" && Boolean(drop.releaseAt);
+  const marquee = [...newDrops(6), ...slabCase(4)]
+    .filter((product) => product.images[0])
+    .map((product) => ({ src: product.images[0].url, alt: product.images[0].alt }));
   const roomShots = [
     "journey-together-elite-trainer-box-sv09",
     "the-dominance-of-god-booster-box",
@@ -57,6 +68,8 @@ export default function HomePage() {
         <HeroFan cards={fan} />
       </section>
 
+      <PhotoMarquee items={marquee} />
+
       <ul className="trust-strip wrap" aria-label="Trust">
         <li>
           <T k="utilityShop" />
@@ -78,6 +91,7 @@ export default function HomePage() {
         </li>
       </ul>
 
+      <Reveal className="band band-grid">
       <section className="wrap section">
         <p className="eyebrow">
           <T k="worldsKicker" />
@@ -118,6 +132,36 @@ export default function HomePage() {
               </span>
             </Link>
           ))}
+        </div>
+      </section>
+      </Reveal>
+
+      <section className="spotlight" style={{ ["--accent" as string]: dropGame?.accent ?? "#ffcb05" }}>
+        <div className="wrap spotlight-grid">
+          <div className="spotlight-copy">
+            <p className="eyebrow">
+              <T k="spotlightKicker" />
+            </p>
+            <h2 className="section-title">{drop.title}</h2>
+            <p className="lede">
+              {drop.gameName}
+              {drop.releaseAt ? ` · ${formatDate(drop.releaseAt.slice(0, 10))}` : ""}
+            </p>
+            <p className="price spotlight-price">{formatKr(drop.priceISK)}</p>
+            {dropUpcoming ? <Countdown iso={drop.releaseAt} /> : null}
+            <div className="mt-5 flex flex-wrap gap-3">
+              <AddButton item={toCartItem(toCardView(drop))} />
+              <Link className="btn btn-ghost" href={`/product/${drop.slug}`}>
+                <T k={dropUpcoming ? "preorderCta" : "shopNow"} />
+              </Link>
+            </div>
+          </div>
+          <Link href={`/product/${drop.slug}`} className="spotlight-photo">
+            {dropImage ? (
+              <Image src={dropImage.url} alt={dropImage.alt} fill sizes="(max-width: 800px) 90vw, 520px" className="fade-photo" />
+            ) : null}
+            <span className="foil-sheen" aria-hidden="true" />
+          </Link>
         </div>
       </section>
 

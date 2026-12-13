@@ -299,6 +299,9 @@ const en = {
   arrivalsRegion: "New arrivals",
   starterVaults: "Starter decks & vaults",
   priceLabel: "Price",
+  spotlightKicker: "Next drop",
+  shopNow: "Shop now",
+  untilRelease: "Until release",
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -602,6 +605,9 @@ const is: Record<MessageKey, string> = {
   arrivalsRegion: "Nýjar vörur",
   starterVaults: "Byrjunarstokkar og vault",
   priceLabel: "Verð",
+  spotlightKicker: "Næsti droppur",
+  shopNow: "Versla núna",
+  untilRelease: "Þar til það kemur út",
 };
 
 export const dictionaries: Record<Locale, Record<MessageKey, string>> = { en, is };

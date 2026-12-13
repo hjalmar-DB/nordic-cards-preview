@@ -71,19 +71,19 @@ export function CookieBar() {
 
   return (
     <div
-      className="cookie-bar"
-      role="region"
-      aria-label="Cookies"
+      className="cookie-slot"
       style={{
         position: "fixed",
-        right: "0.65rem",
-        bottom: "0.65rem",
+        right: "12px",
+        bottom: "12px",
         zIndex: 45,
-        width: "min(20rem, calc(100% - 1.3rem))",
-        height: "3.25rem",
+        width: "320px",
+        maxWidth: "calc(100% - 24px)",
+        height: "52px",
         overflow: "hidden",
       }}
     >
+    <div className="cookie-bar" role="region" aria-label="Cookies" style={{ height: "52px", width: "320px", maxWidth: "100%" }}>
       <p>
         {t("cookieText")}{" "}
         <Link href="/legal/privacy">{t("privacy")}</Link>
@@ -96,6 +96,7 @@ export function CookieBar() {
           {t("accept")}
         </button>
       </div>
+    </div>
     </div>
   );
 }

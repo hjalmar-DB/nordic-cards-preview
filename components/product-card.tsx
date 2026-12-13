@@ -6,6 +6,7 @@ import { useEffect, useRef } from "react";
 import { AddButton, StockBadge } from "@/components/catalog-ui";
 import { toCardView, toCartItem, type CardSource, type CardView } from "@/lib/card-view";
 import { formatKr } from "@/lib/format";
+import { accentForName } from "@/lib/games";
 
 export type { CardView };
 export { toCardView, toCartItem };
@@ -17,41 +18,38 @@ export function ProductCard({ card, priority = false }: { card: CardView; priori
     reduce.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   }, []);
 
+  const accent = accentForName(card.gameName);
   return (
-    <article className="product-card">
-      <Link
-        href={`/product/${card.slug}`}
-        className="stage tilt-card block relative"
-        onPointerMove={(event) => {
-          if (reduce.current || event.pointerType !== "mouse") return;
-          const el = event.currentTarget;
-          const rect = el.getBoundingClientRect();
-          const px = (event.clientX - rect.left) / rect.width;
-          const py = (event.clientY - rect.top) / rect.height;
-          el.style.setProperty("--ry", `${(px - 0.5) * 6}deg`);
-          el.style.setProperty("--rx", `${(0.5 - py) * 5}deg`);
-          el.style.setProperty("--mx", `${px * 100}%`);
-          el.style.setProperty("--my", `${py * 100}%`);
-        }}
-        onPointerLeave={(event) => {
-          const el = event.currentTarget;
-          el.style.removeProperty("--rx");
-          el.style.removeProperty("--ry");
-          el.style.removeProperty("--mx");
-          el.style.removeProperty("--my");
-        }}
-      >
-        {card.image ? (
-          <Image src={card.image} alt={card.alt} fill sizes="(max-width: 800px) 46vw, 22vw" priority={priority} className="fade-photo" />
-        ) : null}
-        <span className="foil-sheen" aria-hidden="true" />
-        <span className="holo-glare" aria-hidden="true" />
+    <article className="product-card" style={{ ["--accent" as string]: accent }}>
+      <div className="stage">
+        <Link href={`/product/${card.slug}`} className="stage-hit">
+          <span
+            className="stage-lift"
+            onPointerMove={(event) => {
+              if (reduce.current || event.pointerType !== "mouse") return;
+              const el = event.currentTarget;
+              const rect = el.getBoundingClientRect();
+              const px = (event.clientX - rect.left) / rect.width;
+              const py = (event.clientY - rect.top) / rect.height;
+              el.style.setProperty("--mx", `${px * 100}%`);
+              el.style.setProperty("--my", `${py * 100}%`);
+            }}
+          >
+            {card.image ? (
+              <Image src={card.image} alt={card.alt} fill sizes="(max-width: 800px) 46vw, 22vw" priority={priority} className={priority ? undefined : "fade-photo"} />
+            ) : null}
+            <span className="foil-sheen" aria-hidden="true" />
+          </span>
+        </Link>
         <span className="stage-badge">
           <StockBadge status={card.stock} count={card.stockCount} />
         </span>
-      </Link>
+        <span className="quick-add">
+          <AddButton item={toCartItem(card)} compact />
+        </span>
+      </div>
       <div className="card-body">
-        <p className="m-0 text-xs tracking-wide text-gold-2">{card.gameName}</p>
+        <p className="game-pill">{card.gameName}</p>
         <h2 className="card-title line-clamp-2">
           <Link href={`/product/${card.slug}`} title={card.title}>
             {card.title}
