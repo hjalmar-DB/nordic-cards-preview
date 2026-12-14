@@ -5,6 +5,9 @@ export type CardView = {
   id: string;
   slug: string;
   title: string;
+  titleIs?: string;
+  condition?: string;
+  conditionIs?: string;
   gameName: string;
   categoryLabel: string;
   priceISK: number;
@@ -19,6 +22,9 @@ export type CardSource = {
   id: string;
   slug: string;
   title: string;
+  titleIs?: string;
+  condition?: string;
+  conditionIs?: string;
   gameName: string;
   categoryLabel: string;
   priceISK: number;
@@ -33,6 +39,9 @@ export function toCardView(product: CardSource): CardView {
     id: product.id,
     slug: product.slug,
     title: product.title,
+    titleIs: product.titleIs,
+    condition: product.condition,
+    conditionIs: product.conditionIs,
     gameName: product.gameName,
     categoryLabel: product.categoryLabel,
     priceISK: product.priceISK,

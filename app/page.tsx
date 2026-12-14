@@ -11,7 +11,7 @@ import { ProductCard, ProductGrid } from "@/components/product-card";
 import { toCardView, toCartItem } from "@/lib/card-view";
 import { Rail } from "@/components/rail";
 import { Reveal } from "@/components/reveal";
-import { featuredDrop, getProduct, heroFan, newDrops, preorders, slabCase, worlds } from "@/lib/catalog";
+import { featuredDrop, freshSingles, getProduct, heroFan, preorders, sealedShelf, worlds } from "@/lib/catalog";
 import { gameById } from "@/lib/games";
 import { formatDate, formatKr } from "@/lib/format";
 import { WEEKLY_EVENTS } from "@/lib/events";
@@ -27,21 +27,21 @@ export default function HomePage() {
     alt: product.images[0]?.alt ?? product.title,
     accent: gameById(product.game)?.accent ?? "#efe6ff",
   }));
-  const arrivals = newDrops(8);
+  const arrivals = freshSingles(8);
+  const sealed = sealedShelf(8);
   const upcoming = preorders();
-  const slabs = slabCase(4);
-  const worldList = worlds();
+  const worldList = worlds().filter((game) => !game.comingSoon);
   const drop = featuredDrop();
   const dropImage = drop.images[0];
   const dropGame = gameById(drop.game);
   const dropUpcoming = drop.stock === "preorder" && Boolean(drop.releaseAt);
-  const marquee = [...newDrops(6), ...slabCase(4)]
+  const marquee = [...freshSingles(4), ...sealedShelf(4)]
     .filter((product) => product.images[0])
     .map((product) => ({ src: product.images[0].url, alt: product.images[0].alt }));
   const roomShots = [
-    "journey-together-elite-trainer-box-sv09",
-    "the-dominance-of-god-booster-box",
-    "compendium-of-rathe-booster-box",
+    "151-mini-tin-display-case",
+    "romance-dawn-booster-box-white-bottom",
+    "umbreon-ex-161-131",
   ]
     .map((slug) => getProduct(slug))
     .filter((product) => product != null);
@@ -140,7 +140,7 @@ export default function HomePage() {
         <div className="wrap spotlight-grid">
           <div className="spotlight-copy">
             <p className="eyebrow">
-              <T k="spotlightKicker" />
+              <T k={dropUpcoming ? "spotlightKicker" : "freshKicker"} />
             </p>
             <h2 className="section-title">{drop.title}</h2>
             <p className="lede">
@@ -169,18 +169,39 @@ export default function HomePage() {
         <div className="section-head">
           <div>
             <p className="eyebrow">
-              <T k="newKicker" />
+              <T k="freshKicker" />
             </p>
             <h2 className="section-title">
-              <T k="newTitle" />
+              <T k="freshTitle" />
             </h2>
             <p className="lede">
-              <T k="newLede" />
+              <T k="freshLede" />
             </p>
           </div>
         </div>
         <Rail>
           {arrivals.map((product) => (
+            <ProductCard key={product.id} card={toCardView(product)} />
+          ))}
+        </Rail>
+      </section>
+
+      <section className="wrap section">
+        <div className="section-head">
+          <div>
+            <p className="eyebrow">
+              <T k="sealedKicker" />
+            </p>
+            <h2 className="section-title">
+              <T k="sealedTitle" />
+            </h2>
+            <p className="lede">
+              <T k="sealedLede" />
+            </p>
+          </div>
+        </div>
+        <Rail>
+          {sealed.map((product) => (
             <ProductCard key={product.id} card={toCardView(product)} />
           ))}
         </Rail>
@@ -206,21 +227,6 @@ export default function HomePage() {
           </div>
         </section>
       ) : null}
-
-      <section className="wrap section">
-        <p className="eyebrow">
-          <T k="slabKicker" />
-        </p>
-        <h2 className="section-title">
-          <T k="slabTitle" />
-        </h2>
-        <p className="lede">
-          <T k="slabLede" />
-        </p>
-        <div className="mt-5">
-          <ProductGrid products={slabs} />
-        </div>
-      </section>
 
       <section className="wrap section">
         <div className="room">

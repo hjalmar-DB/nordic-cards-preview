@@ -32,6 +32,10 @@ type RawProduct = {
   releaseAt: string | null;
   maxPerCustomer: number | null;
   available: boolean;
+  titleIs?: string;
+  descriptionIs?: string;
+  set?: string;
+  condition?: string;
 };
 
 export type ProductImage = {
@@ -39,12 +43,13 @@ export type ProductImage = {
   alt: string;
 };
 
-export type ProductKind = "sealed" | "graded";
+export type ProductKind = "sealed" | "graded" | "single";
 
 export type Product = {
   id: string;
   slug: string;
   title: string;
+  titleIs: string;
   rawTitle: string;
   game: GameId;
   gameName: string;
@@ -56,6 +61,10 @@ export type Product = {
   stock: StockStatus;
   stockCount: number;
   description: string;
+  descriptionIs: string;
+  setName: string;
+  condition: string;
+  conditionIs: string;
   images: ProductImage[];
   preorder: boolean;
   releaseAt: string | null;
@@ -67,12 +76,39 @@ export type Product = {
 export type ShopQuery = ListingQuery;
 
 const HERO_FAN = [
-  "journey-together-elite-trainer-box-sv09",
-  "extra-booster-one-piece-heroines-edition-vol-2-booster-box",
-  "mega-evolution-elite-trainer-box-mega-lucario-me01",
-  "origins-booster-display-origins",
-  "beyond-the-brave-betb",
+  "151-mini-tin-display-case",
+  "romance-dawn-booster-box-white-bottom",
+  "umbreon-ex-161-131",
+  "jamal-murray-bowman-chrome-university-auto-28-50",
+  "shai-gilgeous-alexander-topps-chrome-national-12-25",
 ];
+
+const FRESH_SINGLES = [
+  "umbreon-ex-161-131",
+  "jamal-murray-bowman-chrome-university-auto-28-50",
+  "shai-gilgeous-alexander-topps-chrome-national-12-25",
+  "monkey-d-luffy-eb04-061",
+  "m-rayquaza-ex-105-108",
+  "nami-eb03-053",
+  "mew-ex-rc24-rc25",
+  "lamelo-ball-optic-rated-rookie-153",
+];
+
+const SEALED_RAIL = [
+  "151-mini-tin-display-case",
+  "romance-dawn-booster-box-white-bottom",
+  "prismatic-evolutions-super-premium-collection",
+  "surging-sparks-etb",
+  "destined-rivals-booster-box",
+  "paldean-fates-pokemon-center-etb",
+  "30th-celebration-etb",
+  "mega-charizard-x-ex-ultra-premium-collection",
+];
+
+const CONDITION_IS: Record<string, string> = {
+  "Raw in toploader": "Ómetið í toploader",
+  "Factory sealed": "Verksmiðjuinnsiglað",
+};
 
 const COMING_COVERS: Partial<Record<GameId, ProductImage>> = {
   digimon: {
@@ -107,10 +143,14 @@ function normalize(raw: RawProduct): Product {
   const stock = normalizeStock(raw.stock, raw.stockCount, Boolean(raw.preorder));
   const cap = raw.maxPerCustomer && raw.maxPerCustomer > 0 ? raw.maxPerCustomer : raw.stockCount;
   const purchaseMax = Math.max(1, Math.min(raw.stockCount || 1, cap || raw.stockCount || 1));
+  const condition = raw.condition?.trim() ?? "";
+  const kind: ProductKind =
+    raw.category === "PSA Graded" ? "graded" : raw.category === "Singles" ? "single" : "sealed";
   return {
     id: raw.id,
     slug: raw.slug,
     title,
+    titleIs: (raw.titleIs || title).trim(),
     rawTitle: raw.title,
     game: game.id,
     gameName: game.name,
@@ -122,6 +162,10 @@ function normalize(raw: RawProduct): Product {
     stock,
     stockCount: raw.stockCount,
     description: (raw.description || "").trim(),
+    descriptionIs: (raw.descriptionIs || raw.description || "").trim(),
+    setName: raw.set?.trim() ?? "",
+    condition,
+    conditionIs: CONDITION_IS[condition] ?? condition,
     images: urls.filter(Boolean).map((url, index) => ({
       url,
       alt: altFor(title, game.name, CATEGORY_LABELS[slug] ?? raw.category, index, urls.length),
@@ -129,7 +173,7 @@ function normalize(raw: RawProduct): Product {
     preorder: Boolean(raw.preorder),
     releaseAt: raw.releaseAt,
     maxPerCustomer: raw.maxPerCustomer,
-    kind: raw.category === "PSA Graded" ? "graded" : "sealed",
+    kind,
     purchaseMax: stock === "out_of_stock" ? 0 : purchaseMax,
   };
 }
@@ -217,7 +261,7 @@ export function subcategoryBySlug(gameId: GameId, slug: string): Subcategory | u
 }
 
 function haystack(product: Product): string {
-  return `${product.title} ${product.rawTitle} ${product.sku} ${product.gameName} ${product.categoryLabel} ${product.description}`.toLowerCase();
+  return `${product.title} ${product.titleIs} ${product.rawTitle} ${product.setName} ${product.condition} ${product.sku} ${product.gameName} ${product.categoryLabel} ${product.description} ${product.descriptionIs}`.toLowerCase();
 }
 
 export function searchProducts(query: string, limit = 24): Product[] {
@@ -291,7 +335,25 @@ export function featuredDrop(): Product {
 }
 
 export function heroProduct(): Product {
-  return getProduct("30th-celebration-booster-pack") ?? products[0];
+  return getProduct("umbreon-ex-161-131") ?? products[0];
+}
+
+function pickSlugs(slugs: string[], fallback: (product: Product) => boolean, limit: number): Product[] {
+  const picked = slugs
+    .map((slug) => getProduct(slug))
+    .filter((product): product is Product => Boolean(product));
+  if (picked.length >= limit) return picked.slice(0, limit);
+  const seen = new Set(picked.map((product) => product.slug));
+  const rest = products.filter((product) => fallback(product) && !seen.has(product.slug));
+  return [...picked, ...rest].slice(0, limit);
+}
+
+export function freshSingles(limit = 8): Product[] {
+  return pickSlugs(FRESH_SINGLES, (product) => product.kind === "single", limit);
+}
+
+export function sealedShelf(limit = 8): Product[] {
+  return pickSlugs(SEALED_RAIL, (product) => product.kind === "sealed", limit);
 }
 
 export function heroFan(): Product[] {

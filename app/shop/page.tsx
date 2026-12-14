@@ -6,7 +6,7 @@ import { ShopResults } from "@/components/shop-results";
 
 export const metadata: Metadata = {
   title: "Shop",
-  description: "Sealed Pokémon, One Piece, Yu-Gi-Oh!, Riftbound, Gundam, Dragon Ball and Flesh and Blood. Prices in ISK.",
+  description: "Sealed Pokémon, One Piece singles and basketball cards. Prices in ISK.",
 };
 
 export default function ShopPage({

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { AddButton, StockBadge } from "@/components/catalog-ui";
 import { toCardView, toCartItem, type CardSource, type CardView } from "@/lib/card-view";
+import { useI18n } from "@/components/i18n";
 import { formatKr } from "@/lib/format";
 import { accentForName } from "@/lib/games";
 
@@ -12,7 +13,10 @@ export type { CardView };
 export { toCardView, toCartItem };
 
 export function ProductCard({ card, priority = false }: { card: CardView; priority?: boolean }) {
+  const { locale } = useI18n();
   const reduce = useRef(false);
+  const title = locale === "is" && card.titleIs ? card.titleIs : card.title;
+  const condition = locale === "is" && card.conditionIs ? card.conditionIs : card.condition;
 
   useEffect(() => {
     reduce.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -51,11 +55,14 @@ export function ProductCard({ card, priority = false }: { card: CardView; priori
       <div className="card-body">
         <p className="game-pill">{card.gameName}</p>
         <h2 className="card-title line-clamp-2">
-          <Link href={`/product/${card.slug}`} title={card.title}>
-            {card.title}
+          <Link href={`/product/${card.slug}`} title={title}>
+            {title}
           </Link>
         </h2>
-        <p className="m-0 text-xs text-muted">{card.categoryLabel}</p>
+        <p className="m-0 text-xs text-muted">
+          {card.categoryLabel}
+          {condition ? ` · ${condition}` : ""}
+        </p>
         <div className="flex items-center justify-between gap-2">
           <p className="price m-0">{formatKr(card.priceISK)}</p>
           <AddButton item={toCartItem(card)} compact />

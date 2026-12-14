@@ -199,6 +199,7 @@ function SearchButton() {
 type Hit = {
   slug: string;
   title: string;
+  titleIs?: string;
   gameName: string;
   priceISK: number;
   image: string;
@@ -207,6 +208,7 @@ type Hit = {
 
 export function SearchDialog() {
   const t = useT();
+  const { locale } = useI18n();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -318,7 +320,7 @@ export function SearchDialog() {
                   <img src={hit.image} alt={hit.alt} width={48} height={64} className="h-14 w-12 object-contain" />
                   <span>
                     <span className="block text-xs text-gold-2">{hit.gameName}</span>
-                    <span className="block line-clamp-2">{hit.title}</span>
+                    <span className="block line-clamp-2">{locale === "is" && hit.titleIs ? hit.titleIs : hit.title}</span>
                   </span>
                   <span className="price text-sm">{formatKr(hit.priceISK)}</span>
                 </Link>
@@ -419,13 +421,7 @@ export function Footer() {
   const worlds = [
     ["pokemon", "Pokémon"],
     ["one-piece", "One Piece"],
-    ["yugioh", "Yu-Gi-Oh!"],
-    ["riftbound", "Riftbound"],
-    ["gundam", "Gundam"],
-    ["dragon-ball", "Dragon Ball"],
-    ["flesh-and-blood", "Flesh and Blood"],
-    ["digimon", "Digimon"],
-    ["magic-the-gathering", "Magic: The Gathering"],
+    ["basketball", "Basketball"],
   ] as const;
 
   return (

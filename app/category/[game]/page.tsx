@@ -7,20 +7,10 @@ import { T } from "@/components/i18n";
 import { GridSkeleton } from "@/components/product-card";
 import { ShopResults } from "@/components/shop-results";
 import { countForGame, subcategoriesFor } from "@/lib/catalog";
-import { gameById } from "@/lib/games";
+import { GAMES, gameById } from "@/lib/games";
 
 export function generateStaticParams() {
-  return [
-    "pokemon",
-    "one-piece",
-    "riftbound",
-    "gundam",
-    "yugioh",
-    "flesh-and-blood",
-    "dragon-ball",
-    "digimon",
-    "magic-the-gathering",
-  ].map((game) => ({ game }));
+  return GAMES.map((game) => ({ game: game.id }));
 }
 
 export async function generateMetadata({

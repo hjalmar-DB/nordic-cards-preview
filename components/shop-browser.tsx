@@ -11,7 +11,7 @@ import type { StockStatus } from "@/lib/stock";
 export type ShopCard = CardView &
   ListingItem & {
     stock: StockStatus;
-    kind: "sealed" | "graded";
+    kind: "sealed" | "graded" | "single";
   };
 
 export function ShopBrowser({
@@ -129,6 +129,7 @@ export function ShopBrowser({
           >
             <option value="all">{t("kindAll")}</option>
             <option value="sealed">{t("kindSealed")}</option>
+            <option value="single">{t("kindSingle")}</option>
             <option value="graded">{t("kindGraded")}</option>
           </select>
         </label>

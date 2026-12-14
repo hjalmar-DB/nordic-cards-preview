@@ -1,6 +1,7 @@
 export type GameId =
   | "pokemon"
   | "one-piece"
+  | "basketball"
   | "riftbound"
   | "gundam"
   | "yugioh"
@@ -35,6 +36,14 @@ export const GAMES: Game[] = [
     accent: "#EE3D3D",
     accentSoft: "#FDECEC",
     sourceName: "One Piece",
+  },
+  {
+    id: "basketball",
+    name: "Basketball",
+    tagline: "From the court to the case.",
+    accent: "#F05A28",
+    accentSoft: "#FFF1E8",
+    sourceName: "Basketball",
   },
   {
     id: "yugioh",
@@ -127,6 +136,10 @@ export const CATEGORY_SLUGS: Record<string, string> = {
   "Booster Boxes": "booster-boxes",
   "Starter Decks": "starter-decks",
   "Vault Boxes": "vault-boxes",
+  Singles: "singles",
+  Displays: "displays",
+  Tins: "tins",
+  Blisters: "blisters",
 };
 
 export const CATEGORY_LABELS: Record<string, string> = {
@@ -143,6 +156,10 @@ export const CATEGORY_LABELS: Record<string, string> = {
   "starter-decks": "Starter decks",
   "vault-boxes": "Vault boxes",
   "starter-decks-and-vault-boxes": "Starter decks & vaults",
+  singles: "Singles",
+  displays: "Displays",
+  tins: "Tins",
+  blisters: "Blisters",
 };
 
 export function categorySlug(category: string): string {

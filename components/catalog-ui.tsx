@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import type { CartInput } from "@/components/cart";
 import { useCart } from "@/components/cart";
-import { useT } from "@/components/i18n";
+import { useI18n, useT } from "@/components/i18n";
 import type { StockStatus } from "@/lib/stock";
 
 export function StockBadge({ status, count }: { status: StockStatus; count: number }) {
@@ -261,5 +261,28 @@ export function CheckoutSteps({ current }: { current: 1 | 2 | 3 | 4 }) {
         </li>
       ))}
     </ol>
+  );
+}
+
+export function LocalText({
+  en,
+  is,
+  block = false,
+}: {
+  en: string;
+  is?: string;
+  block?: boolean;
+}) {
+  const { locale } = useI18n();
+  const text = locale === "is" && is ? is : en;
+  if (!block) return <>{text}</>;
+  return (
+    <>
+      {text.split(/\n{2,}/).filter(Boolean).map((paragraph) => (
+        <p key={paragraph.slice(0, 48)} className="text-muted whitespace-pre-line">
+          {paragraph}
+        </p>
+      ))}
+    </>
   );
 }

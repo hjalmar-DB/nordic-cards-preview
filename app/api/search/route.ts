@@ -5,6 +5,7 @@ export async function GET(request: Request) {
   const results = searchProducts(query, 8).map((product) => ({
     slug: product.slug,
     title: product.title,
+    titleIs: product.titleIs,
     gameName: product.gameName,
     priceISK: product.priceISK,
     image: product.images[0]?.url ?? "",

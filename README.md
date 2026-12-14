@@ -33,9 +33,13 @@ Orders, the cart, notify-me, newsletter and seat requests stay on the device. Th
 
 ## Catalog
 
-`data/products.snapshot.json` is the public payload from `https://ncards.is/api/products`, saved 11 December 2026 (112 products). Prices are ISK and render as `1.250 kr.`. Product photos stay on the existing Vercel Blob host and are optimized with `next/image`.
+`data/products.snapshot.json` is the shop’s own inventory: the owner’s singles photos plus the sealed Pokémon lines from the portfolio screenshots, plus the Romance Dawn (White Bottom) booster box. Placeholder products from the old public API snapshot are gone.
 
-Stock labels (`Instock`, `In stocks`, `Ingame`, `One available`, `Low stock`) collapse to `in_stock`, `low_stock`, `preorder` or `out_of_stock`. Digimon and Magic: The Gathering have no products, so those worlds say coming soon and offer a notify-me form instead of an empty grid. The release ticker marks a set “Next release” only when its date is still in the future.
+Every item has `pricingStatus: "provisional"`. Those ISK figures are shop-style asks for the owner to confirm. They are not shown as estimates on the storefront. Sealed USD values are the portfolio figures. Singles use published raw near-mint markets where one was checked, and a conservative market estimate otherwise. Conversion uses the Central Bank of Iceland USD reference rate for 14 December 2026: **127.21 ISK per USD**. Prices are rounded to a retail ending (for example `12.990 kr.`).
+
+Singles live in `public/inventory/` as WebP, cropped from the owner’s photos, with a thumbnail beside each file. Sealed art is an official product shot saved in the repo. The 151 Mini Tin Display Case uses the official mini-tin display photo, because the case file on the image host returned 403.
+
+Stock counts are the portfolio quantities. One copy is `low_stock`. Digimon, Magic, Yu-Gi-Oh!, Riftbound, Gundam, Dragon Ball and Flesh and Blood have no products, so they stay off the home grid and the footer. Their category pages still say coming soon. Basketball is a stocked world. The release ticker marks a set “Next release” only when its date is still in the future.
 
 ## Deploy
 

@@ -65,7 +65,9 @@ test("empty worlds stay empty and stock labels are normalized", () => {
   assert.equal(countForGame("magic-the-gathering"), 0);
   assert.ok(countForGame("pokemon") > 0);
   const products = getProducts();
-  assert.equal(products.length, 112);
+  assert.equal(products.length, 94);
+  assert.ok(countForGame("basketball") > 0);
+  assert.ok(countForGame("one-piece") > 0);
   assert.ok(products.every((product) => product.images.length > 0 && product.images.every((image) => image.alt.length > 10)));
   assert.ok(
     products.every((product) =>

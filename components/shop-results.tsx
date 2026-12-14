@@ -22,7 +22,7 @@ function toShopCard(product: Product): ShopCard {
     purchaseMax: product.purchaseMax,
     image: product.images[0]?.url ?? "",
     alt: product.images[0]?.alt ?? product.title,
-    hay: `${product.title} ${product.rawTitle} ${product.sku} ${product.gameName} ${product.categoryLabel} ${product.description}`.toLowerCase(),
+    hay: `${product.title} ${product.titleIs} ${product.rawTitle} ${product.setName} ${product.sku} ${product.gameName} ${product.categoryLabel} ${product.description}`.toLowerCase(),
   };
 }
 

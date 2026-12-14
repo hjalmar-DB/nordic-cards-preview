@@ -50,7 +50,7 @@ export function filterListings<T extends ListingItem>(items: T[], query: Listing
       (item) => item.categorySlug === query.category || item.groups.includes(query.category!),
     );
   }
-  if (query.kind === "sealed" || query.kind === "graded") {
+  if (query.kind === "sealed" || query.kind === "graded" || query.kind === "single") {
     list = list.filter((item) => item.kind === query.kind);
   }
   if (query.stock) {
